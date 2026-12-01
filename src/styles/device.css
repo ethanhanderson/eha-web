@@ -31,7 +31,7 @@
 
 .device[data-device="macbook"] .device__img,
 .device[data-device="display"] .device__img {
-  max-height: 26rem;
+  max-height: 30rem;
 }
 
 .device__caption {

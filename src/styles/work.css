@@ -135,6 +135,21 @@
   }
 }
 
+/* The display sits low so its screen fills the card; the stand crops at the bottom edge. */
+.work-card__stage[data-device="display"] .work-card__img {
+  top: 9%;
+  width: 82%;
+  max-width: none;
+  max-height: none;
+  translate: -50% 0;
+}
+
+@media (hover: hover) {
+  .work-card:hover .work-card__stage[data-device="display"] .work-card__img {
+    translate: -50% -2%;
+  }
+}
+
 /* A lifestyle mockup photo fills the stage instead of floating in it. */
 .work-card__stage[data-device="ipad"] .work-card__img {
   inset: 0;

@@ -1,7 +1,7 @@
 import type { CaseStudy } from "./types.ts";
 
 // Source: 08-Case-Studies/Case-Study-Worksheet-Ethan-Anderson.pdf (I7: no invented metrics).
-// Shots are placeholders until the framed captures land in public/shots/.
+// Shots are framed in Apple Design Resources bezels (git413-assets/MANIFEST.md); Sunday Manager still uses the mockup photo.
 export const caseStudies: readonly CaseStudy[] = [
   {
     id: "sunday-manager",
@@ -80,25 +80,25 @@ export const caseStudies: readonly CaseStudy[] = [
     shots: [
       {
         device: "display",
-        src: "/shots/church-presenter/cp-display-01-show-view.webp",
+        src: "/shots/church-presenter/cp-studio-display-01-show-view.webp",
         width: 2732,
-        height: 1600,
+        height: 2105,
         alt: "Church Presenter Show view on a display: a playlist of service items on the left, a grid of colored slide thumbnails with the live chorus outlined in green, and the audience output preview on the right.",
         caption: "The main presenting screen, with slide thumbnails and a live output preview.",
       },
       {
         device: "display",
-        src: "/shots/church-presenter/cp-display-02-slide-editor.webp",
+        src: "/shots/church-presenter/cp-studio-display-02-slide-editor.webp",
         width: 2732,
-        height: 1600,
+        height: 2105,
         alt: "Church Presenter slide editor on a display, editing verse 1 of the song Rooted in Your Love with layers and an inspector panel.",
         caption: "The Figma-style slide editor, with layers and an inspector.",
       },
       {
         device: "display",
-        src: "/shots/church-presenter/cp-display-03-audience-output.webp",
+        src: "/shots/church-presenter/cp-studio-display-03-audience-output.webp",
         width: 2732,
-        height: 1600,
+        height: 2105,
         alt: "Church Presenter full-screen audience output showing song lyrics on a dark background.",
         caption: "The audience output that the second screen shows.",
       },
@@ -138,7 +138,7 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         device: "iphone",
         src: "/shots/pickleball/pgt-iphone-06-live-scoring.webp",
-        width: 768,
+        width: 783,
         height: 1600,
         alt: "Pickleball app on iPhone during a live doubles game: a running timer, the score 5 to 4, and large buttons to log faults and points.",
         caption: "Live scoring with the game clock, the serving team, and one-tap rally outcomes.",
@@ -146,7 +146,7 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         device: "iphone",
         src: "/shots/pickleball/pgt-iphone-01-games-catalog.webp",
-        width: 768,
+        width: 783,
         height: 1600,
         alt: "Pickleball app Games tab with quick-start game presets and a live game bar showing 5 to 4.",
         caption: "Game presets, with the live game pinned above the tab bar.",
@@ -154,7 +154,7 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         device: "iphone",
         src: "/shots/pickleball/pgt-iphone-08-statistics.webp",
-        width: 768,
+        width: 783,
         height: 1600,
         alt: "Pickleball app Statistics tab with win rate, serve win percentage, trends, and streaks.",
         caption: "Statistics modeled on fitness apps: win rate, serving, trends, and streaks.",
