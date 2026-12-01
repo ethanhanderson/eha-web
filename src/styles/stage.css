@@ -145,3 +145,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Scrim under the text so the mono labels stay readable over the brightest dots. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--black) 62%, transparent));
+}
+
+.stage__steps,
+.stage__attrs {
+  position: relative;
+  z-index: 1;
+}
