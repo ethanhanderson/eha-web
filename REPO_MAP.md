@@ -19,6 +19,7 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
   - `scrollLock.ts` — `lockScroll(): () => void`
 - **sections** — `src/sections/` — one render function per page section; pure DOM builders, no listeners.
   - `ids.ts` — `SECTION_IDS`, `SectionId`
+  - `parts.ts` — `sectionLabel(text, count?, id?)`, `icon(name, cls?)`, `shortUrl(href)`
   - `header.ts` — `renderHeader(profile, ui)`
   - `intro.ts` — `renderIntro(profile, ui)`
   - `work.ts` — `renderWork(studies, ui)`
@@ -68,7 +69,9 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
 - `src/lib/dom.ts` — `test/dom.test.ts`
 - `src/shader/backend.ts` — `test/backend.test.ts`
 - `src/components/caseDialog.ts` — `test/caseDialog.test.ts`
-- whole page (render, dialog open/close/scroll, shader backend, 390px layout) — `test/e2e/site.e2e.mjs` (Playwright: render, dialog hash/Back/focus/scroll lock, reduced motion, 390px overflow, shader backend in headed Chrome)
+- `src/shader/mount.ts` — `test/mount.test.ts`
+- `src/interactions/*` — `test/interactions/{clock,copyEmail,reveal,scrollSpy,tilt}.test.ts`
+- whole page (render, dialog open/close/scroll, shader backend, 390px layout) — `test/e2e/site.e2e.mjs` (not written; checked by hand with agent-browser at 1280px and 390px, see CAVEATS C8)
 - verifiers — `scripts/verify.sh` (I1, I2, I3, I4, I5, I8, accent tokens), run by `vp run verify`; `vp lint` complexity ≤ 10 (erosion)
 
 ## External contracts

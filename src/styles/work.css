@@ -49,8 +49,7 @@
 
 .work-card__stage {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: var(--radius-md);
@@ -93,25 +92,56 @@
 }
 
 .work-card__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   width: auto;
-  height: 88%;
-  max-width: 92%;
-  object-fit: contain;
+  height: auto;
+  max-width: 86%;
+  max-height: 82%;
   filter: var(--drop-device);
-  translate: 0 4%;
+  translate: -50% -46%;
   transition:
     translate var(--dur-slow) var(--ease-out),
     scale var(--dur-slow) var(--ease-out);
 }
 
-.work-card__stage[data-device="iphone"] .work-card__img,
-.work-card__stage[data-device="watch"] .work-card__img {
-  height: 92%;
+.work-card:hover .work-card__img {
+  translate: -50% -49%;
+  scale: 1.015;
 }
 
-.work-card:hover .work-card__img {
-  translate: 0 1%;
-  scale: 1.02;
+/* Phones rise from the bottom edge and crop, so the screen reads at card size. */
+.work-card__stage[data-device="iphone"] .work-card__img {
+  top: 12%;
+  height: 128%;
+  max-width: none;
+  max-height: none;
+  translate: -50% 0;
+}
+
+.work-card:hover .work-card__stage[data-device="iphone"] .work-card__img {
+  translate: -50% -3%;
+}
+
+/* A lifestyle mockup photo fills the stage instead of floating in it. */
+.work-card__stage[data-device="ipad"] .work-card__img {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 62%;
+  filter: none;
+  translate: none;
+}
+
+.work-card:hover .work-card__stage[data-device="ipad"] .work-card__img {
+  translate: none;
+  scale: 1.03;
 }
 
 .work-card__sheen {

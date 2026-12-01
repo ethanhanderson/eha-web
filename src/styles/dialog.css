@@ -396,3 +396,23 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Wide displays stack; phones sit side by side. */
+.case__stage:has(.device[data-device="display"]),
+.case__stage:has(.device[data-device="macbook"]) {
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 40rem) {
+  .case__stage:has(.device[data-device="iphone"]) {
+    overflow-x: auto;
+    justify-content: flex-start;
+    scroll-snap-type: x mandatory;
+  }
+
+  .case__stage .device[data-device="iphone"] {
+    flex: 0 0 72%;
+    scroll-snap-align: center;
+  }
+}
