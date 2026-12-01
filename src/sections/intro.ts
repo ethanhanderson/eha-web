@@ -3,44 +3,15 @@ import { h } from "../lib/dom.ts";
 import { icon } from "./parts.ts";
 import { SECTION_IDS } from "./ids.ts";
 
-function evidence(ui: UiCopy): HTMLElement {
-  const items = ui.steps.flatMap((s, i) => [
-    i > 0 ? h("li", { class: "evidence__arrow", "aria-hidden": "true" }, "→") : null,
-    h("li", { class: "evidence__step", style: `--i: ${i}` }, s.step),
-  ]);
-  return h(
-    "ol",
-    { class: "evidence", "aria-label": "Built, then reviewed, then tested" },
-    ...items,
-  );
-}
-
 function actions(profile: Profile, ui: UiCopy): HTMLElement {
   return h(
     "div",
-    { class: "intro__actions", "data-reveal": "", style: "--i: 4" },
+    { class: "intro__actions", "data-reveal": "", style: "--i: 2" },
     h(
       "a",
       { class: "button button--primary", href: `mailto:${profile.email}` },
       icon("envelope"),
       h("span", {}, ui.actions.emailMe),
-    ),
-    h(
-      "button",
-      {
-        type: "button",
-        class: "button button--quiet copy",
-        "data-copy": profile.email,
-        "data-copied-label": ui.actions.copied,
-        "data-failed-label": ui.actions.copyFailed,
-      },
-      h(
-        "span",
-        { class: "copy__icons", "aria-hidden": "true" },
-        icon("document-duplicate", "icon copy__icon copy__icon--idle"),
-        icon("check", "icon copy__icon copy__icon--done"),
-      ),
-      h("span", { "data-copy-label": "" }, ui.actions.copyEmail),
     ),
     ...profile.links.map((link) =>
       h(
@@ -58,7 +29,7 @@ function actions(profile: Profile, ui: UiCopy): HTMLElement {
   );
 }
 
-/** Intro: name, role, one-line intro, Built → Reviewed → Tested evidence chips. Ensures: <section id="intro">. */
+/** Intro: name, role, place and local time, one-line intro, actions. Ensures: <section id="intro">. */
 export function renderIntro(profile: Profile, ui: UiCopy): HTMLElement {
   return h(
     "section",
@@ -66,27 +37,22 @@ export function renderIntro(profile: Profile, ui: UiCopy): HTMLElement {
     h(
       "div",
       { class: "intro__id", "data-reveal": "", style: "--i: 0" },
+      h("h1", { class: "intro__name", id: "intro-name" }, profile.name),
       h(
-        "div",
-        { class: "avatar", "aria-hidden": "true" },
-        h("span", { class: "avatar__glyph" }, "EA"),
-      ),
-      h(
-        "div",
-        {},
-        h("h1", { class: "intro__name", id: "intro-name" }, profile.name),
-        h("p", { class: "intro__role" }, profile.role),
+        "p",
+        { class: "intro__role" },
+        `${profile.role} in `,
+        h("span", { class: "nowrap" }, profile.location),
+        h(
+          "span",
+          { class: "intro__time" },
+          " · ",
+          h("time", { "data-clock": "" }),
+          ` ${ui.localTime}`,
+        ),
       ),
     ),
-    h(
-      "p",
-      { class: "status", "data-reveal": "", style: "--i: 1" },
-      h("span", {}, profile.location),
-      h("span", { class: "status__sep", "aria-hidden": "true" }, "·"),
-      h("span", { class: "status__time" }, h("time", { "data-clock": "" }), ` ${ui.localTime}`),
-    ),
-    h("p", { class: "intro__lead", "data-reveal": "", style: "--i: 2" }, profile.intro),
-    h("div", { "data-reveal": "", style: "--i: 3" }, evidence(ui)),
+    h("p", { class: "intro__lead", "data-reveal": "", style: "--i: 1" }, profile.intro),
     actions(profile, ui),
   );
 }

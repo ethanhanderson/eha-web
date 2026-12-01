@@ -7,9 +7,6 @@ export const ui: UiCopy = {
     work: "Selected work",
     process: "How I work",
     about: "About",
-    experience: "Experience",
-    education: "Education",
-    skills: "Skills",
     contact: "Get in touch",
   },
   caseHeadings: {

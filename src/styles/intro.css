@@ -7,44 +7,8 @@
 
 .intro__id {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-/* A small frosted glass object (brand driver: Glass Object Still). */
-.avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: var(--radius-md);
-  background:
-    radial-gradient(
-      120% 90% at 20% 10%,
-      color-mix(in oklab, var(--seafoam) 90%, var(--white)) 0%,
-      transparent 55%
-    ),
-    radial-gradient(
-      90% 90% at 90% 100%,
-      color-mix(in oklab, var(--violet) 70%, transparent) 0%,
-      transparent 60%
-    ),
-    linear-gradient(145deg, var(--cobalt-bright), var(--cobalt));
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--white) 45%, transparent),
-    inset 0 -1px 0 0 color-mix(in oklab, var(--black) 20%, transparent),
-    var(--shadow-md);
-  overflow: hidden;
-}
-
-.avatar__glyph {
-  font-family: var(--font-display);
-  font-weight: var(--weight-semibold);
-  font-size: var(--text-md);
-  letter-spacing: var(--tracking-display);
-  color: var(--paper);
-  text-shadow: 0 1px 1px color-mix(in oklab, var(--black) 25%, transparent);
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .intro__name {
@@ -60,71 +24,11 @@
   color: var(--fg-muted);
 }
 
-.status {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-self: flex-start;
-  gap: var(--space-2);
-  min-height: 1.75rem;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--bg-sunken);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: var(--text-sm);
-  line-height: 1.3;
-}
-
-.status__sep {
-  color: var(--fg-faint);
-}
-
-.status__time {
-  color: var(--fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .intro__lead {
   font-size: var(--text-md);
   line-height: 1.55;
   color: var(--fg);
   max-width: 34rem;
-}
-
-.evidence {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
-}
-
-.evidence__step {
-  display: inline-flex;
-  align-items: center;
-  height: 1.625rem;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-xs);
-  color: var(--accent);
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent);
-}
-
-.evidence__arrow {
-  color: var(--fg-faint);
-}
-
-/* The arrows travel once when the row is revealed: built, then reviewed, then tested. */
-.is-in .evidence__arrow {
-  animation: nudge 0.6s var(--ease-out) both;
-  animation-delay: 0.5s;
-}
-
-.is-in .evidence__arrow:nth-of-type(4) {
-  animation-delay: 0.7s;
 }
 
 @keyframes nudge {
@@ -139,4 +43,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.intro__time {
+  color: var(--fg-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

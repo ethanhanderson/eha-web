@@ -51,8 +51,3 @@ export function icon(name: IconName, cls = "icon"): SVGElement {
     ...pathsOf(name).map((p) => svg("path", { d: p.d, "fill-rule": p.rule, "clip-rule": p.rule })),
   );
 }
-
-/** Domain of a URL for compact link labels, for example "github.com/ethanhanderson". */
-export function shortUrl(href: string): string {
-  return href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-}

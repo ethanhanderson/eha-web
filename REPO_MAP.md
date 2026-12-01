@@ -19,12 +19,12 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
   - `scrollLock.ts` — `lockScroll(): () => void`
 - **sections** — `src/sections/` — one render function per page section; pure DOM builders, no listeners.
   - `ids.ts` — `SECTION_IDS`, `SectionId`
-  - `parts.ts` — `sectionLabel(text, count?, id?)`, `icon(name, cls?)` (Heroicons Micro from the `heroicons` package), `shortUrl(href)`
+  - `parts.ts` — `sectionLabel(text, count?, id?)`, `icon(name, cls?)` (Heroicons Micro from the `heroicons` package)
   - `header.ts` — `renderHeader(profile, ui)`
   - `intro.ts` — `renderIntro(profile, ui)`
   - `work.ts` — `renderWork(studies, ui)`
-  - `process.ts` — `renderProcess(profile, ui)` (holds the `[data-shader]` host)
-  - `about.ts` — `renderAbout(profile, ui)`
+  - `process.ts` — `renderProcess(ui)` (the `[data-shader]` host, then the three steps as text)
+  - `about.ts` — `renderAbout(profile, ui)` (prose only)
   - `contact.ts` — `renderContact(profile, ui)`
 - **components** — `src/components/` — reusable pieces with their own state.
   - `deviceFrame.ts` — `renderDevice(shot, opts)`

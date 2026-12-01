@@ -200,7 +200,7 @@
 
 .case__meta {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr);
   gap: var(--space-5) var(--space-4);
   padding-block: var(--space-5);
   border-block: 1px solid var(--line);
@@ -213,10 +213,6 @@
   min-width: 0;
 }
 
-.case__meta-item--wide {
-  grid-column: 1 / -1;
-}
-
 .case__meta dt {
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
@@ -227,13 +223,6 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--fg-muted);
-}
-
-.case__stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
 }
 
 /* Stat strip: hairline dividers between siblings, no cards. */
@@ -402,7 +391,7 @@
   }
 
   .case__meta {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .case__facts li {

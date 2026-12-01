@@ -69,22 +69,14 @@ export interface Profile {
   timeZone: string;
   intro: string;
   about: readonly string[];
-  positioning: string;
-  attributes: readonly string[];
   email: string;
   links: readonly ExternalLink[];
-  education: readonly { school: string; degree: string; year: string }[];
-  experience: readonly { org: string; role: string; dates: string; summary: string }[];
-  skills: readonly { group: string; items: readonly string[] }[];
 }
 
 /** Fixed interface copy: nav labels, headings, and button labels (I1). */
 export interface UiCopy {
   nav: Record<"work" | "process" | "about" | "contact", string>;
-  headings: Record<
-    "work" | "process" | "about" | "experience" | "education" | "skills" | "contact",
-    string
-  >;
+  headings: Record<"work" | "process" | "about" | "contact", string>;
   caseHeadings: Record<
     "objective" | "process" | "results" | "stack" | "role" | "year" | "platform" | "status",
     string

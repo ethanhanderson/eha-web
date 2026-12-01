@@ -132,16 +132,6 @@
   translate: none;
 }
 
-.work-card__year {
-  position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-3);
-  color: var(--paper);
-  background: color-mix(in oklab, var(--charcoal) 72%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
 .work-card__text {
   display: block;
   padding-inline: var(--space-1);
@@ -172,13 +162,6 @@
   color: var(--fg-faint);
 }
 
-.work-card__status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.work-card__status::before,
 .case__status::before {
   content: "";
   width: 6px;
@@ -226,4 +209,9 @@
     opacity: 1;
     translate: 0 0;
   }
+}
+
+.work-card__when::before {
+  content: "·";
+  margin-right: var(--space-2);
 }

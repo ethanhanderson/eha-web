@@ -7,6 +7,7 @@ import { SECTION_IDS } from "./ids.ts";
  * Ensures: returns <header> with nav links whose `href` match section ids from `SECTION_IDS`.
  */
 export function renderHeader(profile: Profile, ui: UiCopy): HTMLElement {
+  const [first = profile.name, ...rest] = profile.name.split(" ");
   const links = (["work", "process", "about", "contact"] as const).map((key) =>
     h("a", { class: "nav__link", href: `#${SECTION_IDS[key]}`, "data-spy": "" }, ui.nav[key]),
   );
@@ -24,14 +25,8 @@ export function renderHeader(profile: Profile, ui: UiCopy): HTMLElement {
           href: `#${SECTION_IDS.intro}`,
           "aria-label": `${profile.name}, back to top`,
         },
-        h(
-          "span",
-          { class: "wordmark__mark", "aria-hidden": "true" },
-          h("span"),
-          h("span"),
-          h("span"),
-        ),
-        h("span", { class: "wordmark__text" }, profile.name),
+        h("span", { class: "wordmark__text" }, first),
+        h("span", { class: "wordmark__last" }, ` ${rest.join(" ")}`),
       ),
       h(
         "nav",

@@ -473,24 +473,13 @@ function metaItem(term: string, value: string): HTMLElement {
 
 function renderMeta(study: CaseStudy, ui: UiCopy): HTMLElement {
   const heads = ui.caseHeadings;
-  const stack = h(
-    "ul",
-    { class: "case__stack" },
-    ...study.stack.map((item) => h("li", { class: "chip" }, item)),
-  );
+  // Year and status already sit in the kicker; the stack reads as one line, not chips.
   return h(
     "dl",
     { class: "case__meta" },
     metaItem(heads.role, study.role),
-    metaItem(heads.year, study.year),
     metaItem(heads.platform, study.platform),
-    metaItem(heads.status, study.status),
-    h(
-      "div",
-      { class: "case__meta-item case__meta-item--wide" },
-      h("dt", {}, heads.stack),
-      h("dd", {}, stack),
-    ),
+    metaItem(heads.stack, study.stack.join(", ")),
   );
 }
 

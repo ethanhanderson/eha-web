@@ -1,6 +1,6 @@
 import type { Profile, UiCopy } from "../content/types.ts";
 import { h } from "../lib/dom.ts";
-import { icon, sectionLabel, shortUrl } from "./parts.ts";
+import { icon, sectionLabel } from "./parts.ts";
 import { SECTION_IDS } from "./ids.ts";
 
 /** Contact and footer: email (copy button), links, colophon. Ensures: <footer id="contact">. */
@@ -16,14 +16,15 @@ export function renderContact(profile: Profile, ui: UiCopy): HTMLElement {
       h("span", { class: "muted" }, ui.contactLead),
     ),
     h(
-      "div",
-      { class: "contact__card", "data-reveal": "", style: "--i: 1" },
+      "p",
+      { class: "contact__email-row", "data-reveal": "", style: "--i: 1" },
       h("a", { class: "contact__email", href: `mailto:${profile.email}` }, profile.email),
       h(
         "button",
         {
           type: "button",
-          class: "button button--quiet copy",
+          class: "copy copy--icon",
+          "aria-label": ui.actions.copyEmail,
           "data-copy": profile.email,
           "data-copied-label": ui.actions.copied,
           "data-failed-label": ui.actions.copyFailed,
@@ -34,7 +35,7 @@ export function renderContact(profile: Profile, ui: UiCopy): HTMLElement {
           icon("document-duplicate", "icon copy__icon copy__icon--idle"),
           icon("check", "icon copy__icon copy__icon--done"),
         ),
-        h("span", { "data-copy-label": "" }, ui.actions.copyEmail),
+        h("span", { class: "visually-hidden", "data-copy-label": "" }, ui.actions.copyEmail),
       ),
     ),
     h(
@@ -46,9 +47,8 @@ export function renderContact(profile: Profile, ui: UiCopy): HTMLElement {
           {},
           h(
             "a",
-            { class: "link-row", href: l.href, target: "_blank", rel: "noopener noreferrer" },
-            h("span", { class: "link-row__label" }, l.label),
-            h("span", { class: "link-row__url" }, shortUrl(l.href)),
+            { class: "link-arrow", href: l.href, target: "_blank", rel: "noopener noreferrer" },
+            l.label,
             icon("arrow-up-right"),
           ),
         ),

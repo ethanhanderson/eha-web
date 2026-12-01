@@ -25,7 +25,7 @@ main.tabIndex = -1;
 main.append(
   renderIntro(profile, ui),
   renderWork(caseStudies, ui),
-  renderProcess(profile, ui),
+  renderProcess(ui),
   renderAbout(profile, ui),
 );
 app.append(renderHeader(profile, ui), main, renderContact(profile, ui));

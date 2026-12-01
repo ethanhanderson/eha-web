@@ -10,17 +10,6 @@
   max-width: 46ch;
 }
 
-.contact__card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow-sm);
-}
-
 .contact__email {
   min-width: 0;
   overflow: hidden;
@@ -36,44 +25,6 @@
 @media (hover: hover) {
   .contact__email:hover {
     background-size: 100% 1px;
-  }
-}
-
-.contact__links {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--space-4);
-}
-
-.link-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-1);
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-sm);
-}
-
-.link-row__label {
-  font-weight: var(--weight-medium);
-}
-
-.link-row__url {
-  flex: 1;
-  color: var(--fg-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.link-row .icon {
-  color: var(--fg-faint);
-  transition: translate var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .link-row:hover .icon {
-    color: var(--fg);
-    translate: 2px -2px;
   }
 }
 
@@ -116,4 +67,60 @@
   .contact__email {
     font-size: var(--text-md);
   }
+}
+
+.contact__email-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Icon-only copy control beside the address; the label morphs for screen readers only. */
+.copy--icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  color: var(--fg-muted);
+  transition: scale 150ms ease-out;
+}
+
+.copy--icon:not(:disabled):active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .copy--icon:hover {
+    color: var(--fg);
+    background: var(--bg-sunken);
+  }
+}
+
+@media (pointer: coarse) {
+  .copy--icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3rem;
+    height: 3rem;
+    translate: -50% -50%;
+  }
+}
+
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.contact__links .link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }

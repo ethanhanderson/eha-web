@@ -20,7 +20,6 @@ function cover(study: CaseStudy, index: number): HTMLElement {
       loading: index === 0 ? "eager" : "lazy",
       draggable: "false",
     }),
-    h("span", { class: "work-card__year pill" }, study.year),
   );
 }
 
@@ -48,14 +47,7 @@ function card(study: CaseStudy, index: number, ui: UiCopy): HTMLElement {
         "span",
         { class: "work-card__meta" },
         h("span", { class: "work-card__platform" }, study.platform),
-        h(
-          "span",
-          {
-            class: "work-card__status",
-            "data-status": study.status.toLowerCase().replaceAll(" ", "-"),
-          },
-          study.status,
-        ),
+        h("span", { class: "work-card__when" }, study.year),
         h("span", { class: "work-card__cta" }, ui.actions.openCase, icon("arrow-up-right")),
       ),
     ),

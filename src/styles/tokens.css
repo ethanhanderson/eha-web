@@ -2,7 +2,6 @@
    Layer 1: brand primitives (Palette A, locked identity).
    Layer 2: semantic roles that components use. Components never read layer 1 directly.
    Layout and motion values are provisional until the reference study lands. */
-
 :root {
   /* ---- 1. Primitives: Palette A ---- */
   --paper: #f4f3ef;
