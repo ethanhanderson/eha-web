@@ -1,0 +1,133 @@
+import type { CaseStudy } from "./types.ts";
+
+// Source: 08-Case-Studies/Case-Study-Worksheet-Ethan-Anderson.pdf (I7: no invented metrics).
+// Shots are placeholders until the framed captures land in public/shots/.
+export const caseStudies: readonly CaseStudy[] = [
+  {
+    id: "sunday-manager",
+    name: "Sunday Manager",
+    title: "Sunday Manager: Four Connected Web Apps That Run a Church's Sunday Service",
+    summary: "Four connected web apps that run a church's Sunday service on one sign-in.",
+    year: "2026",
+    platform: "Web",
+    role: "Product, design, and development",
+    status: "Live",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Supabase", "Vercel"],
+    objective:
+      "The goal was to build a set of connected web apps that church staff and volunteers used to run Sunday services: planning worship sets and song charts, scheduling volunteers and teaching, messaging members, and managing access. I created it to give my church its own Sunday service tools in one place.",
+    process: [
+      "The AI agents turned the product idea into agent-first specs, then built from those specs and updated them as development progressed. The agents built the music app first.",
+      "In February 2026 I moved it into a shared monorepo, where the agents added Services, Messaging, and Directory apps that shared one sign-in, design system, and database, with each app owning its own data.",
+      "The agents built the suite with Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, and Supabase, and I hosted it on Vercel. I tested every feature and refined the design to my standard. The agents worked from design inspiration and human-written design skills and handled the repetitive checks against performance and quality targets.",
+    ],
+    results: [
+      "I delivered Sunday Manager as four connected web apps with a shared sign-in. Music managed the song library, chord and vocal charts with transposing, weekly set lists, file import, exports, and set reminders. Services handled service plans, templates, and volunteer scheduling, and volunteers could accept or decline assignments. Messaging gave members an inbox with groups and email replies, and Directory managed member profiles, households, and access to each app.",
+      "The music app went live on Vercel. The Sunday Manager repository is private, and its first app, Music, is public on GitHub. I completed it as a self-directed project with no client deadline or budget.",
+    ],
+    facts: [
+      { value: "4", label: "Connected apps" },
+      { value: "1", label: "Shared sign-in" },
+      { value: "59", label: "Commits" },
+    ],
+    links: [
+      {
+        label: "Music app on GitHub",
+        href: "https://github.com/ethanhanderson/ncbf-music-manager",
+      },
+    ],
+    shots: [
+      {
+        device: "ipad",
+        src: "/shots/sunday-manager/cover.png",
+        width: 1600,
+        height: 1200,
+        alt: "Sunday Manager on iPad: the home screen with the upcoming set and the song library.",
+        caption: "Home screen with the upcoming set and the song library.",
+      },
+    ],
+    accent: "cobalt",
+  },
+  {
+    id: "church-presenter",
+    name: "Church Presenter",
+    title: "Church Presenter: A Native Windows App That Puts Live Church Services on Screen",
+    summary:
+      "A native presentation app that puts lyrics, media, and stage displays on screen during live services.",
+    year: "2026",
+    platform: "Windows",
+    role: "Architecture, design, and development",
+    status: "In development",
+    stack: ["C#", ".NET 10", "WinUI 3", "Windows App SDK"],
+    objective:
+      "The goal was to build a native presentation app for Windows and Mac that put song lyrics, media, and stage displays on screen during live church services, with a slide editor modeled on modern design tools. I created it as a faster alternative to ProPresenter, a presentation app that many churches use, and to extend my skills from web development into native desktop apps.",
+    process: [
+      "The AI agents turned the product idea into agent-first specs, using ProPresenter's documented features as the reference and updating the specs as development progressed. Before the agents built any features, I defined the architecture as six systems covering content, cues, shows, live state, output, and control.",
+      "The agents began the app in Tauri and then moved it to a native WinUI 3 app on .NET 10 in C#. They kept its live presentation logic separate from the Windows interface so a Mac version could reuse it. I modeled the slide editor on Figma, with layers, an inspector panel, and direct control over fills, strokes, and effects.",
+      "I tested every feature and refined the design to my standard. The agents worked from design inspiration and human-written design skills and handled the repetitive work: about 70 test files, latency benchmarks, and a script that built and launched the packaged app before each review.",
+    ],
+    results: [
+      "I delivered Church Presenter as a working Windows app that ran the main parts of a live service. It showed each song or message's slides in order, sent the live slide to a second screen for the audience, played videos and images, and ran countdown timers. It applied consistent styles and transitions and saved each presentation in its own file format.",
+      "The Figma-style slide editor remained in active development. The code is public on GitHub. I completed it as a self-directed project with no client deadline or budget.",
+    ],
+    facts: [
+      { value: "6", label: "Core systems" },
+      { value: "~70", label: "Test files" },
+      { value: ".NET 10", label: "Runtime" },
+    ],
+    links: [
+      { label: "Code on GitHub", href: "https://github.com/ethanhanderson/church-presenter" },
+    ],
+    shots: [
+      {
+        device: "macbook",
+        src: "/shots/church-presenter/cover.png",
+        width: 1600,
+        height: 1000,
+        alt: "Church Presenter: the main presenting screen with slide thumbnails and a live output preview.",
+        caption: "The main presenting screen, with slide thumbnails and a live output preview.",
+      },
+    ],
+    accent: "violet",
+  },
+  {
+    id: "pickleball",
+    name: "Pickleball Scorekeeper",
+    title: "Pickleball Score-Keeping App: One Live Score on iPhone and Apple Watch",
+    summary: "One live score and serving order, kept in sync between iPhone and Apple Watch.",
+    year: "2025",
+    platform: "iOS · watchOS",
+    role: "Design and development",
+    status: "Prototype",
+    stack: ["Swift", "SwiftUI", "SwiftData", "WatchConnectivity", "HealthKit", "XCTest"],
+    objective:
+      "The goal was to build an iPhone and Apple Watch app that kept score and serving order from either device, with the two staying in sync in real time and each game saved for later review. I created it because players easily lose track of the called score in pickleball mid-game, and as my first step from web development into native Apple apps.",
+    process: [
+      "The AI agents turned the product idea into agent-first specs, then built from those specs and updated them as development progressed. The key decision concerned how the phone and watch stayed in agreement during a live game: the devices exchanged small score updates plus full snapshots, and a timer-drift fix kept the game clock identical on both.",
+      "The agents built a shared core for game rules, scoring, and sync, with separate iPhone and Apple Watch layers on top, in Swift and SwiftUI with on-device storage in SwiftData. I borrowed the design from Apple's own apps, with live scores on the lock screen, a watch session that stayed open like a workout, and stats screens modeled on fitness apps.",
+      "I tested every feature in real games and refined the design to my standard, while the agents ran unit tests on serving rules, sync, and timer drift, plus automated UI tests on both devices.",
+    ],
+    results: [
+      "I delivered the app as a working prototype for iPhone and Apple Watch. It kept score live from either device with real-time sync, set up games from saved presets, tracked players, saved game history, ran group play and tournament brackets, and showed stats.",
+      "I completed it as a self-directed project with no client deadline or budget, and I did not release it on the App Store. The code is public on GitHub.",
+    ],
+    facts: [
+      { value: "2", label: "Devices in sync" },
+      { value: "67", label: "Commits" },
+      { value: "5", label: "Core test suites" },
+    ],
+    links: [
+      { label: "Code on GitHub", href: "https://github.com/ethanhanderson/PickleballGameTracker" },
+    ],
+    shots: [
+      {
+        device: "iphone",
+        src: "/shots/pickleball/cover.png",
+        width: 1200,
+        height: 1600,
+        alt: "Pickleball app on iPhone: the home screen with weekly stats, live court activity, and the next scheduled game.",
+        caption: "Home screen with weekly stats, live court activity, and the next scheduled game.",
+      },
+    ],
+    accent: "cyan",
+  },
+];
