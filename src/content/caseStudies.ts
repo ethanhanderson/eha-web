@@ -1,7 +1,7 @@
 import type { CaseStudy } from "./types.ts";
 
 // Source: 08-Case-Studies/Case-Study-Worksheet-Ethan-Anderson.pdf (I7: no invented metrics).
-// Shots are framed in Apple Design Resources bezels (git413-assets/MANIFEST.md); Sunday Manager still uses the mockup photo.
+// Shots are framed in Apple Design Resources bezels (git413-assets/MANIFEST.md).
 export const caseStudies: readonly CaseStudy[] = [
   {
     id: "sunday-manager",
@@ -37,12 +37,36 @@ export const caseStudies: readonly CaseStudy[] = [
     ],
     shots: [
       {
+        device: "macbook",
+        src: "/shots/sunday-manager/sm-macbook-01-home.webp",
+        width: 2732,
+        height: 1798,
+        alt: "Sunday Manager Music app on a MacBook Pro: the home screen with an empty upcoming set and the song library table with play counts and chord charts.",
+        caption: "Home screen with the upcoming set and the song library.",
+      },
+      {
+        device: "macbook",
+        src: "/shots/sunday-manager/sm-macbook-02-set.webp",
+        width: 2732,
+        height: 1798,
+        alt: "Sunday Manager set editor for Sunday, December 21, 2025: four Christmas songs in order, each with an arrangement and notes, beside set info and an at-a-glance summary.",
+        caption: "A weekly set list, ordered by drag, with an arrangement for each song.",
+      },
+      {
+        device: "macbook",
+        src: "/shots/sunday-manager/sm-macbook-03-song.webp",
+        width: 2732,
+        height: 1798,
+        alt: "Sunday Manager song page for Joy To The World: lyrics split into labeled verses, with Lyrics, Chords, and Vocal tabs and a usage summary.",
+        caption: "A song’s lyrics workspace, with chord and vocal charts one tab away.",
+      },
+      {
         device: "ipad",
         src: "/shots/sunday-manager/sm-ipad-mockup.webp",
         width: 1000,
         height: 1491,
-        alt: "Sunday Manager on an iPad held on a lap: the Music app home screen with the upcoming set and the song library.",
-        caption: "Home screen with the upcoming set and the song library.",
+        alt: "Sunday Manager on an iPad held on a lap, showing the song library.",
+        caption: "The song library on iPad during planning.",
       },
     ],
     accent: "cobalt",

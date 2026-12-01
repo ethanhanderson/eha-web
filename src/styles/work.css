@@ -136,7 +136,8 @@
 }
 
 /* The display sits low so its screen fills the card; the stand crops at the bottom edge. */
-.work-card__stage[data-device="display"] .work-card__img {
+.work-card__stage[data-device="display"] .work-card__img,
+.work-card__stage[data-device="macbook"] .work-card__img {
   top: 9%;
   width: 82%;
   max-width: none;
@@ -145,7 +146,8 @@
 }
 
 @media (hover: hover) {
-  .work-card:hover .work-card__stage[data-device="display"] .work-card__img {
+  .work-card:hover .work-card__stage[data-device="display"] .work-card__img,
+  .work-card:hover .work-card__stage[data-device="macbook"] .work-card__img {
     translate: -50% -2%;
   }
 }
