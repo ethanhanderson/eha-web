@@ -130,6 +130,8 @@ class ShaderMount {
     if (this.teardown.length === 0) this.listen();
     this.resize();
     this.uniforms.progress = this.target.progress;
+    // onLost may fire at once for an already-lost device and swap the renderer; stop if it did.
+    if (this.renderer !== renderer) return;
     this.drawOnce();
     this.host.dataset.ready = "true";
     this.updateLoop();

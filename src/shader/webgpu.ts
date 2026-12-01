@@ -156,17 +156,16 @@ export async function createWebGPURenderer(
   canvas: HTMLCanvasElement,
 ): Promise<FieldRenderer | null> {
   if (typeof navigator === "undefined" || !navigator.gpu) return null;
+  let device: GPUDevice | null = null;
   try {
-    const device = await requestDevice();
+    device = await requestDevice();
     if (!device) return null;
     const parts = await buildParts(device, canvas);
-    if (!parts) {
-      device.destroy();
-      return null;
-    }
-    return new WebGPURenderer(canvas, parts);
+    if (parts) return new WebGPURenderer(canvas, parts);
   } catch (error) {
     console.warn("[shader] WebGPU init failed", error);
-    return null;
   }
+  // Free the device on every failed path so a fallback does not leak GPU memory.
+  device?.destroy();
+  return null;
 }

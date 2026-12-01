@@ -80,16 +80,31 @@ export function initScrollSpy(root: HTMLElement): Cleanup {
     placeIndicator(nav, indicator, current);
   };
 
+  // Leading-edge throttle: update at once, then at most once more per frame.
+  let frame = 0;
+  const onScroll = (): void => {
+    if (frame) return;
+    update();
+    if (typeof requestAnimationFrame !== "function") return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      update();
+    });
+  };
+
   const io = observeSections(spies, visible, update);
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
   ro?.observe(nav);
-  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   return () => {
     if (stopped) return;
     stopped = true;
     io?.disconnect();
     ro?.disconnect();
-    window.removeEventListener("scroll", update);
+    window.removeEventListener("scroll", onScroll);
+    if (frame) cancelAnimationFrame(frame);
+    current?.removeAttribute("aria-current");
+    indicator.removeAttribute("data-visible");
   };
 }
