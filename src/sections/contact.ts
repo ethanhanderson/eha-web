@@ -32,7 +32,7 @@ export function renderContact(profile: Profile, ui: UiCopy): HTMLElement {
         h(
           "span",
           { class: "copy__icons", "aria-hidden": "true" },
-          icon("copy", "icon copy__icon copy__icon--idle"),
+          icon("document-duplicate", "icon copy__icon copy__icon--idle"),
           icon("check", "icon copy__icon copy__icon--done"),
         ),
         h("span", { "data-copy-label": "" }, ui.actions.copyEmail),

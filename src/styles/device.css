@@ -35,8 +35,8 @@
 }
 
 .device__caption {
-  max-width: 28ch;
-  font-size: var(--text-xs);
+  max-width: 32ch;
+  font-size: var(--text-sm);
   line-height: 1.45;
   text-align: center;
   color: var(--fg-muted);

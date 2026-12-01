@@ -205,14 +205,33 @@ html:not(.no-js) [data-reveal].is-in {
   font-weight: var(--weight-medium);
   line-height: 1;
   white-space: nowrap;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    box-shadow 0.2s var(--ease-out),
-    scale var(--dur-press) var(--ease-out);
+  transition: scale var(--dur-press) var(--ease-out);
 }
 
-.button:active,
-.icon-button:active {
+/* Icon side padding equals the vertical inset so the icon sits optically centered. */
+.button:has(> .icon:first-child),
+.button:has(> .copy__icons:first-child) {
+  padding: 0 var(--space-4) 0 0.625rem;
+}
+
+.button:has(> .icon:last-child) {
+  padding: 0 0.625rem 0 var(--space-4);
+}
+
+/* Touch target of at least 48px on coarse pointers, without changing the visual size. */
+@media (pointer: coarse) {
+  .button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 3rem);
+    height: max(100%, 3rem);
+    translate: -50% -50%;
+  }
+}
+
+.button:active {
   scale: 0.97;
 }
 
@@ -235,20 +254,11 @@ html:not(.no-js) [data-reveal].is-in {
   box-shadow: var(--shadow-md);
 }
 
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-sm);
+.button--ghost {
   color: var(--fg-muted);
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    scale var(--dur-press) var(--ease-out);
 }
 
-.icon-button:hover {
+.button--ghost:hover {
   color: var(--fg);
   background: var(--bg-sunken);
 }
@@ -333,16 +343,19 @@ html:not(.no-js) [data-reveal].is-in {
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  transition: text-decoration-color var(--dur-fast) var(--ease-out);
 }
 
 .link-arrow:hover {
   text-decoration-color: currentColor;
 }
 
+/* Phones: body text is at least 16px; desktop steps down to the 15px reference size. */
 @media (max-width: 40rem) {
   :root {
     --section-gap: var(--space-16);
+    --text-base: 1rem;
+    --text-sm: 0.9375rem;
+    --text-md: 1.125rem;
   }
 }
 

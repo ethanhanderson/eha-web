@@ -9,7 +9,7 @@
   min-height: var(--stage-h);
   padding: var(--space-6);
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   color: var(--stage-fg);
   /* Static fallback and the color under the canvas while it loads. */
   background:
@@ -77,14 +77,6 @@
   box-shadow:
     inset 0 1px 0 0 color-mix(in oklab, var(--white) 12%, transparent),
     inset 0 0 0 1px color-mix(in oklab, var(--white) 8%, transparent);
-  transition:
-    background-color var(--dur-base) var(--ease-out),
-    translate var(--dur-base) var(--ease-out);
-}
-
-.stage__step:hover {
-  background: color-mix(in oklab, var(--charcoal) 28%, transparent);
-  translate: 0 -2px;
 }
 
 .stage__step-head {
@@ -138,7 +130,6 @@
 @media (max-width: 40rem) {
   .stage {
     padding: var(--space-4);
-    border-radius: var(--radius-lg);
   }
 
   .stage__steps {

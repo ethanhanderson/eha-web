@@ -22,8 +22,9 @@
 .work-card__frame {
   position: relative;
   display: block;
-  padding: var(--space-1);
-  border-radius: calc(var(--radius-md) + var(--space-1));
+  --frame-pad: var(--space-1);
+  padding: var(--frame-pad);
+  border-radius: var(--radius-lg);
   background: var(--bg-raised);
   box-shadow: var(--shadow-sm);
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
@@ -52,7 +53,9 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--radius-lg) - var(--frame-pad));
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
   background: var(--tint-cobalt);
   isolation: isolate;
 }
@@ -146,8 +149,8 @@
 
 .work-card__sheen {
   position: absolute;
-  inset: var(--space-1);
-  border-radius: var(--radius-md);
+  inset: var(--frame-pad);
+  border-radius: calc(var(--radius-lg) - var(--frame-pad));
   pointer-events: none;
   background: radial-gradient(
     60% 60% at var(--mx) var(--my),

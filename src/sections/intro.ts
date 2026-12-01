@@ -16,14 +16,13 @@ function evidence(ui: UiCopy): HTMLElement {
 }
 
 function actions(profile: Profile, ui: UiCopy): HTMLElement {
-  const [github, linkedin] = profile.links;
   return h(
     "div",
     { class: "intro__actions", "data-reveal": "", style: "--i: 4" },
     h(
       "a",
       { class: "button button--primary", href: `mailto:${profile.email}` },
-      icon("mail"),
+      icon("envelope"),
       h("span", {}, ui.actions.emailMe),
     ),
     h(
@@ -38,37 +37,24 @@ function actions(profile: Profile, ui: UiCopy): HTMLElement {
       h(
         "span",
         { class: "copy__icons", "aria-hidden": "true" },
-        icon("copy", "icon copy__icon copy__icon--idle"),
+        icon("document-duplicate", "icon copy__icon copy__icon--idle"),
         icon("check", "icon copy__icon copy__icon--done"),
       ),
       h("span", { "data-copy-label": "" }, ui.actions.copyEmail),
     ),
-    github
-      ? h(
-          "a",
-          {
-            class: "icon-button",
-            href: github.href,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            "aria-label": github.label,
-          },
-          icon("github"),
-        )
-      : null,
-    linkedin
-      ? h(
-          "a",
-          {
-            class: "icon-button",
-            href: linkedin.href,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            "aria-label": linkedin.label,
-          },
-          icon("linkedin"),
-        )
-      : null,
+    ...profile.links.map((link) =>
+      h(
+        "a",
+        {
+          class: "button button--ghost",
+          href: link.href,
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        h("span", {}, link.label),
+        icon("arrow-up-right"),
+      ),
+    ),
   );
 }
 

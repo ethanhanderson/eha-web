@@ -42,7 +42,6 @@
   font-weight: var(--weight-semibold);
   font-size: var(--text-base);
   letter-spacing: var(--tracking-display);
-  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .wordmark:hover {
@@ -102,7 +101,6 @@
   border-radius: var(--radius-xs);
   font-size: var(--text-sm);
   color: var(--fg-muted);
-  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .nav__link:hover,

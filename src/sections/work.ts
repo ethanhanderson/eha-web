@@ -14,7 +14,8 @@ function cover(study: CaseStudy, index: number): HTMLElement {
       src: shot.src,
       width: String(shot.width),
       height: String(shot.height),
-      alt: shot.alt,
+      // The card text names the project; the dialog carries the full description.
+      alt: "",
       decoding: "async",
       loading: index === 0 ? "eager" : "lazy",
       draggable: "false",

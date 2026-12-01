@@ -156,10 +156,16 @@
     --shadow-color: 220 40% 2%;
     --ring: 0 0 0 1px color-mix(in oklab, var(--paper) 7%, transparent);
     --ring-strong: 0 0 0 1px color-mix(in oklab, var(--paper) 11%, transparent);
-    --tint-cobalt: color-mix(in oklab, var(--cobalt) 22%, var(--charcoal));
-    --tint-violet: color-mix(in oklab, var(--violet) 26%, var(--charcoal));
-    --tint-cyan: color-mix(in oklab, var(--cyan) 14%, var(--charcoal));
-    --tint-seafoam: color-mix(in oklab, var(--seafoam) 14%, var(--charcoal));
-    --tint-amber: color-mix(in oklab, var(--amber) 16%, var(--charcoal));
+    /* Dark mode keeps stages close to the card color: no large colored panels. */
+    --tint-cobalt: color-mix(in oklab, var(--cobalt) 10%, var(--charcoal));
+    --tint-violet: color-mix(in oklab, var(--violet) 12%, var(--charcoal));
+    --tint-cyan: color-mix(in oklab, var(--cyan) 7%, var(--charcoal));
+    --tint-seafoam: color-mix(in oklab, var(--seafoam) 7%, var(--charcoal));
+    --tint-amber: color-mix(in oklab, var(--amber) 8%, var(--charcoal));
+    /* Shadows do not read on dark surfaces; a faint inset ring gives the edge instead. */
+    --shadow-sm: var(--ring);
+    --shadow-md: var(--ring-strong);
+    --shadow-lg: var(--ring-strong);
+    --drop-device: drop-shadow(0 0 0 transparent);
   }
 }

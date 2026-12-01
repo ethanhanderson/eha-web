@@ -65,9 +65,7 @@
 
 .link-row .icon {
   color: var(--fg-faint);
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    translate var(--dur-base) var(--ease-out);
+  transition: translate var(--dur-base) var(--ease-out);
 }
 
 .link-row:hover .icon {
@@ -91,7 +89,6 @@
   gap: var(--space-1);
   flex: none;
   color: var(--fg-muted);
-  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .colophon__top:hover {
