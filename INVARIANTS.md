@@ -14,7 +14,7 @@ Enforced by: `scripts/verify.sh`
 
 ## I3 — Motion respects the user
 
-WHEN `prefers-reduced-motion: reduce` is on, at load or when it changes at runtime, THE SITE SHALL run no looping or pointer-driven animation: the shader draws one still frame, tilt resets and stops, reveals show at once, the dialog opens and closes without a transition, smooth scroll is off. CSS transitions above `--dur-fast` and all keyframe animations are disabled in the same media query.
+WHEN `prefers-reduced-motion: reduce` is on, at load or when it changes at runtime, THE SITE SHALL run no looping or pointer-driven animation: the shader draws one still frame, tilt resets and stops, reveals show at once, the dialog opens and closes without a transition, smooth scroll is off. The animated field also has a visible pause control (WCAG 2.2.2). CSS transitions above `--dur-fast` and all keyframe animations are disabled in the same media query.
 Participants: `mountShader`, `initTilt`, `initReveal`, `initScrollSpy`, `initCopy`, `CaseDialog`, `base.css`
 Enforced by: `scripts/verify.sh` (loops only in shader/interactions/components; a reduced-motion block exists); manual browser check (CAVEATS C8)
 

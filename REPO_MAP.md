@@ -19,7 +19,7 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
   - `scrollLock.ts` — `lockScroll(): () => void`
 - **sections** — `src/sections/` — one render function per page section; pure DOM builders, no listeners.
   - `ids.ts` — `SECTION_IDS`, `SectionId`
-  - `parts.ts` — `sectionLabel(text, count?, id?)`, `icon(name, cls?)`, `shortUrl(href)`
+  - `parts.ts` — `sectionLabel(text, count?, id?)`, `icon(name, cls?)` (Heroicons Micro from the `heroicons` package), `shortUrl(href)`
   - `header.ts` — `renderHeader(profile, ui)`
   - `intro.ts` — `renderIntro(profile, ui)`
   - `work.ts` — `renderWork(studies, ui)`
@@ -33,7 +33,7 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
   - `backend.ts` — `ShaderBackend`, `ShaderCaps`, `FieldUniforms`, `FieldRenderer` (with `onLost`), `backendOrder(caps)`
   - `webgpu.ts` — `createWebGPURenderer(canvas)`; `field.wgsl`
   - `webgl.ts` — `createWebGLRenderer(canvas)`; `field.glsl`
-  - `mount.ts` — `mountShader(host): Cleanup` (only public entry; creates its own canvas)
+  - `mount.ts` — `mountShader(host): Cleanup` (only public entry; creates its own canvas; wires the host's `button[data-shader-toggle]` pause control)
 - **interactions** — `src/interactions/` — small behaviors, each `init*(root): Cleanup` (I3).
   - `clock.ts` — `initClock(root, timeZone)`
   - `copyEmail.ts` — `initCopy(root)`
