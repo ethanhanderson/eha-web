@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { CaseDialog } from "../src/components/caseDialog.ts";
 import { caseStudies } from "../src/content/caseStudies.ts";
 import { ui } from "../src/content/ui.ts";
