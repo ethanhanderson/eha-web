@@ -37,5 +37,9 @@ export interface FieldRenderer {
  * The caller tries each in order on a fresh canvas, so a WebGPU init failure still reaches WebGL2.
  */
 export function backendOrder(caps: ShaderCaps): ShaderBackend[] {
-  throw new Error("not implemented");
+  const order: ShaderBackend[] = [];
+  if (caps.webgpu) order.push("webgpu");
+  if (caps.webgl2) order.push("webgl2");
+  order.push("static");
+  return order;
 }
