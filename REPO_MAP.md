@@ -7,30 +7,32 @@ from his locked brand toolkit (Space Grotesk, Inter, IBM Plex Mono; Palette A).
 Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. No UI framework.
 
 ## Capabilities
+
 - **content** — `src/content/` — all copy and case-study data, typed (I1, I6, I7).
-  - `types.ts` — `Profile`, `CaseStudy`, `DeviceShot`, `DeviceKind`, `ProjectStatus`, `EvidenceStep`, `AccentToken`, `ExternalLink`
+  - `types.ts` — `Profile`, `CaseStudy`, `DeviceShot`, `DeviceKind`, `ProjectStatus`, `EvidenceStep`, `AccentToken`, `ExternalLink`, `UiCopy`
   - `profile.ts` — `profile: Profile`
   - `caseStudies.ts` — `caseStudies: readonly CaseStudy[]`
+  - `ui.ts` — `ui: UiCopy` (nav, headings, steps, button labels)
 - **lib** — `src/lib/` — shared helpers with no page knowledge.
   - `dom.ts` — `h(tag, attrs, ...children)`, `svg(tag, attrs, ...children)`, `Child`
   - `motion.ts` — `prefersReducedMotion()`, `onMotionChange(cb)`, `Cleanup`
   - `scrollLock.ts` — `lockScroll(): () => void`
 - **sections** — `src/sections/` — one render function per page section; pure DOM builders, no listeners.
   - `ids.ts` — `SECTION_IDS`, `SectionId`
-  - `header.ts` — `renderHeader(profile)`
-  - `intro.ts` — `renderIntro(profile)`
-  - `work.ts` — `renderWork(studies)`
-  - `process.ts` — `renderProcess(profile)` (holds the shader canvas)
-  - `about.ts` — `renderAbout(profile)`
-  - `contact.ts` — `renderContact(profile)`
+  - `header.ts` — `renderHeader(profile, ui)`
+  - `intro.ts` — `renderIntro(profile, ui)`
+  - `work.ts` — `renderWork(studies, ui)`
+  - `process.ts` — `renderProcess(profile, ui)` (holds the `[data-shader]` host)
+  - `about.ts` — `renderAbout(profile, ui)`
+  - `contact.ts` — `renderContact(profile, ui)`
 - **components** — `src/components/` — reusable pieces with their own state.
   - `deviceFrame.ts` — `renderDevice(shot, opts)`
-  - `caseDialog.ts` — `class CaseDialog { open(id, trigger?); close(); openId; bind(root) }`, `renderCaseBody(study)`
+  - `caseDialog.ts` — `DialogState`, `class CaseDialog { constructor(host, studies, ui); open(id, trigger?); close(); openId; bind(root) }`, `renderCaseBody(study, ui)`
 - **shader** — `src/shader/` — the WebGPU field and its fallbacks (I2).
-  - `backend.ts` — `ShaderBackend`, `ShaderCaps`, `FieldUniforms`, `FieldRenderer`, `chooseBackend(caps)`
+  - `backend.ts` — `ShaderBackend`, `ShaderCaps`, `FieldUniforms`, `FieldRenderer` (with `onLost`), `backendOrder(caps)`
   - `webgpu.ts` — `createWebGPURenderer(canvas)`; `field.wgsl`
   - `webgl.ts` — `createWebGLRenderer(canvas)`; `field.glsl`
-  - `mount.ts` — `mountShader(canvas): Cleanup` (only public entry)
+  - `mount.ts` — `mountShader(host): Cleanup` (only public entry; creates its own canvas)
 - **interactions** — `src/interactions/` — small behaviors, each `init*(root): Cleanup` (I3).
   - `clock.ts` — `initClock(root, timeZone)`
   - `copyEmail.ts` — `initCopy(root)`
@@ -42,34 +44,39 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
 - **assets** — `public/shots/<case-id>/` — pre-composited device-frame images (bezels from Apple Design Resources).
 
 ## Shared types
+
 - `Profile`, `CaseStudy`, `DeviceShot` — `src/content/types.ts`
 - `Cleanup` — `src/lib/motion.ts`; every `init*` and `mountShader` return it.
 - `FieldRenderer` — `src/shader/backend.ts`; both GPU backends implement it.
 
 ## Data flow
+
 - content -> sections : Profile, readonly CaseStudy[]
 - content -> components : CaseStudy, DeviceShot
 - sections -> components : DeviceShot (work cards call renderDevice)
 - sections -> app : HTMLElement
 - app -> components : HTMLElement root, readonly CaseStudy[] (CaseDialog)
-- app -> shader : HTMLCanvasElement
-- shader.mount -> shader.webgpu | shader.webgl : HTMLCanvasElement -> FieldRenderer | null
+- app -> shader : HTMLElement host
+- shader.mount -> shader.webgpu | shader.webgl : HTMLCanvasElement -> FieldRenderer | null (tried in backendOrder)
 - app -> interactions : HTMLElement root
 - lib -> all : helpers (no edges back into lib)
-No cycles.
+  No cycles.
 
 ## Tests
+
 - `src/content/` — `test/content.test.ts`
 - `src/lib/dom.ts` — `test/dom.test.ts`
 - `src/shader/backend.ts` — `test/backend.test.ts`
 - `src/components/caseDialog.ts` — `test/caseDialog.test.ts`
-- whole page (render, dialog open/close/scroll, shader backend, 390px layout) — `test/e2e/site.e2e.mjs` (Playwright, headed Chrome for WebGPU; planned)
-- verifiers — `scripts/verify.sh` (I1, I2, I3, I4, I8); `vp lint` complexity ≤ 10 (erosion)
+- whole page (render, dialog open/close/scroll, shader backend, 390px layout) — `test/e2e/site.e2e.mjs` (Playwright: render, dialog hash/Back/focus/scroll lock, reduced motion, 390px overflow, shader backend in headed Chrome)
+- verifiers — `scripts/verify.sh` (I1, I2, I3, I4, I5, I8, accent tokens), run by `vp run verify`; `vp lint` complexity ≤ 10 (erosion)
 
 ## External contracts
+
 - none (static site, no API)
 
 ## Structural constraints
+
 - Vite+ toolchain (`vp dev/check/test/build`) — reason: Ethan asked for it. Verifier: `package.json` scripts and `vite.config.ts`.
 - Vanilla TypeScript, no UI framework — reason: the template default; a static one-page site needs no framework. Verifier: `package.json` dependencies (fonts only).
 - GPU code only in `src/shader/` — reason: one place owns fallback and pause logic. Verifier: `scripts/verify.sh`.

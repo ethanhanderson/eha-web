@@ -1,17 +1,15 @@
-import { describe, expect, it } from "vite-plus/test";
-import { chooseBackend } from "../src/shader/backend.ts";
+import { describe, expect, it } from "vitest";
+import { backendOrder } from "../src/shader/backend.ts";
 
-describe("chooseBackend", () => {
-  it("prefers WebGPU", () => {
-    expect(chooseBackend({ webgpu: true, webgl2: true, reducedMotion: false })).toBe("webgpu");
+describe("backendOrder", () => {
+  it("tries WebGPU, then WebGL2, then static", () => {
+    expect(backendOrder({ webgpu: true, webgl2: true })).toEqual(["webgpu", "webgl2", "static"]);
   });
-  it("falls back to WebGL2", () => {
-    expect(chooseBackend({ webgpu: false, webgl2: true, reducedMotion: false })).toBe("webgl2");
+  it("skips WebGPU when absent", () => {
+    expect(backendOrder({ webgpu: false, webgl2: true })).toEqual(["webgl2", "static"]);
   });
-  it("falls back to static", () => {
-    expect(chooseBackend({ webgpu: false, webgl2: false, reducedMotion: false })).toBe("static");
-  });
-  it("keeps the backend under reduced motion (I3 stops the clock, not the renderer)", () => {
-    expect(chooseBackend({ webgpu: true, webgl2: true, reducedMotion: true })).toBe("webgpu");
+  it("always ends with static", () => {
+    expect(backendOrder({ webgpu: false, webgl2: false })).toEqual(["static"]);
+    expect(backendOrder({ webgpu: true, webgl2: false })).toEqual(["webgpu", "static"]);
   });
 });

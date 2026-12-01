@@ -1,0 +1,47 @@
+import type { UiCopy } from "./types.ts";
+
+// Fixed interface copy (I1). Steps text follows the brand's Built → Reviewed → Tested sequence.
+export const ui: UiCopy = {
+  nav: { work: "Work", process: "Process", about: "About", contact: "Contact" },
+  availability: "Open to junior roles, January 2027",
+  headings: {
+    work: "Selected work",
+    process: "How I work",
+    about: "About",
+    experience: "Experience",
+    education: "Education",
+    skills: "Skills",
+    contact: "Get in touch",
+  },
+  caseHeadings: {
+    objective: "Objective",
+    process: "Process",
+    results: "Results",
+    stack: "Stack",
+    role: "Role",
+    year: "Year",
+    platform: "Platform",
+    status: "Status",
+  },
+  steps: [
+    {
+      step: "Built",
+      text: "AI agents turn the idea into specs, then build from them. I set the architecture first.",
+    },
+    {
+      step: "Reviewed",
+      text: "I read every change against the spec and refine the design to my standard.",
+    },
+    { step: "Tested", text: "Unit, UI, and manual tests run before anything leaves my desk." },
+  ],
+  actions: {
+    openCase: "Read case study",
+    close: "Close",
+    copyEmail: "Copy email",
+    copied: "Copied",
+    copyFailed: "Press ⌘C to copy",
+    backToTop: "Back to top",
+  },
+  localTime: "Local time",
+  colophon: "Set in Space Grotesk, Inter, and IBM Plex Mono. Built with Vite+ and WebGPU.",
+};

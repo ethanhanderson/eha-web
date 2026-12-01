@@ -77,3 +77,24 @@ export interface Profile {
   experience: readonly { org: string; role: string; dates: string; summary: string }[];
   skills: readonly { group: string; items: readonly string[] }[];
 }
+
+/** Fixed interface copy: nav labels, headings, and button labels (I1). */
+export interface UiCopy {
+  nav: Record<"work" | "process" | "about" | "contact", string>;
+  availability: string;
+  headings: Record<
+    "work" | "process" | "about" | "experience" | "education" | "skills" | "contact",
+    string
+  >;
+  caseHeadings: Record<
+    "objective" | "process" | "results" | "stack" | "role" | "year" | "platform" | "status",
+    string
+  >;
+  steps: readonly { step: EvidenceStep; text: string }[];
+  actions: Record<
+    "openCase" | "close" | "copyEmail" | "copied" | "copyFailed" | "backToTop",
+    string
+  >;
+  localTime: string;
+  colophon: string;
+}
