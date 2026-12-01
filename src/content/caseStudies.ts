@@ -6,8 +6,8 @@ export const caseStudies: readonly CaseStudy[] = [
   {
     id: "sunday-manager",
     name: "Sunday Manager",
-    title: "Sunday Manager: Four Connected Web Apps That Run a Church's Sunday Service",
-    summary: "Four connected web apps that run a church's Sunday service on one sign-in.",
+    title: "Sunday Manager: Four Connected Web Apps That Run a Church’s Sunday Service",
+    summary: "Four connected web apps that run a church’s Sunday service on one sign-in.",
     year: "2026",
     platform: "Web",
     role: "Product, design, and development",
@@ -61,12 +61,12 @@ export const caseStudies: readonly CaseStudy[] = [
     objective:
       "The goal was to build a native presentation app for Windows and Mac that put song lyrics, media, and stage displays on screen during live church services, with a slide editor modeled on modern design tools. I created it as a faster alternative to ProPresenter, a presentation app that many churches use, and to extend my skills from web development into native desktop apps.",
     process: [
-      "The AI agents turned the product idea into agent-first specs, using ProPresenter's documented features as the reference and updating the specs as development progressed. Before the agents built any features, I defined the architecture as six systems covering content, cues, shows, live state, output, and control.",
+      "The AI agents turned the product idea into agent-first specs, using ProPresenter’s documented features as the reference and updating the specs as development progressed. Before the agents built any features, I defined the architecture as six systems covering content, cues, shows, live state, output, and control.",
       "The agents began the app in Tauri and then moved it to a native WinUI 3 app on .NET 10 in C#. They kept its live presentation logic separate from the Windows interface so a Mac version could reuse it. I modeled the slide editor on Figma, with layers, an inspector panel, and direct control over fills, strokes, and effects.",
       "I tested every feature and refined the design to my standard. The agents worked from design inspiration and human-written design skills and handled the repetitive work: about 70 test files, latency benchmarks, and a script that built and launched the packaged app before each review.",
     ],
     results: [
-      "I delivered Church Presenter as a working Windows app that ran the main parts of a live service. It showed each song or message's slides in order, sent the live slide to a second screen for the audience, played videos and images, and ran countdown timers. It applied consistent styles and transitions and saved each presentation in its own file format.",
+      "I delivered Church Presenter as a working Windows app that ran the main parts of a live service. It showed each song or message’s slides in order, sent the live slide to a second screen for the audience, played videos and images, and ran countdown timers. It applied consistent styles and transitions and saved each presentation in its own file format.",
       "The Figma-style slide editor remained in active development. The code is public on GitHub. I completed it as a self-directed project with no client deadline or budget.",
     ],
     facts: [
@@ -119,7 +119,7 @@ export const caseStudies: readonly CaseStudy[] = [
       "The goal was to build an iPhone and Apple Watch app that kept score and serving order from either device, with the two staying in sync in real time and each game saved for later review. I created it because players easily lose track of the called score in pickleball mid-game, and as my first step from web development into native Apple apps.",
     process: [
       "The AI agents turned the product idea into agent-first specs, then built from those specs and updated them as development progressed. The key decision concerned how the phone and watch stayed in agreement during a live game: the devices exchanged small score updates plus full snapshots, and a timer-drift fix kept the game clock identical on both.",
-      "The agents built a shared core for game rules, scoring, and sync, with separate iPhone and Apple Watch layers on top, in Swift and SwiftUI with on-device storage in SwiftData. I borrowed the design from Apple's own apps, with live scores on the lock screen, a watch session that stayed open like a workout, and stats screens modeled on fitness apps.",
+      "The agents built a shared core for game rules, scoring, and sync, with separate iPhone and Apple Watch layers on top, in Swift and SwiftUI with on-device storage in SwiftData. I borrowed the design from Apple’s own apps, with live scores on the lock screen, a watch session that stayed open like a workout, and stats screens modeled on fitness apps.",
       "I tested every feature in real games and refined the design to my standard, while the agents ran unit tests on serving rules, sync, and timer drift, plus automated UI tests on both devices.",
     ],
     results: [

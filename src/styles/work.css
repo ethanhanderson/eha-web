@@ -40,8 +40,10 @@
     transform 80ms linear;
 }
 
-.work-card:hover .work-card__frame {
-  box-shadow: var(--shadow-md);
+@media (hover: hover) {
+  .work-card:hover .work-card__frame {
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .work-card:active .work-card__frame {
@@ -54,7 +56,7 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: calc(var(--radius-lg) - var(--frame-pad));
-  outline: 1px solid var(--line);
+  outline: 1px solid var(--outline-image);
   outline-offset: -1px;
   background: var(--tint-cobalt);
   isolation: isolate;
@@ -90,8 +92,10 @@
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
-.work-card:hover .work-card__glow {
-  opacity: 1;
+@media (hover: hover) {
+  .work-card:hover .work-card__glow {
+    opacity: 1;
+  }
 }
 
 .work-card__img {
@@ -109,9 +113,11 @@
     scale var(--dur-slow) var(--ease-out);
 }
 
-.work-card:hover .work-card__img {
-  translate: -50% -49%;
-  scale: 1.015;
+@media (hover: hover) {
+  .work-card:hover .work-card__img {
+    translate: -50% -49%;
+    scale: 1.015;
+  }
 }
 
 /* Phones rise from the bottom edge and crop, so the screen reads at card size. */
@@ -123,8 +129,10 @@
   translate: -50% 0;
 }
 
-.work-card:hover .work-card__stage[data-device="iphone"] .work-card__img {
-  translate: -50% -3%;
+@media (hover: hover) {
+  .work-card:hover .work-card__stage[data-device="iphone"] .work-card__img {
+    translate: -50% -3%;
+  }
 }
 
 /* A lifestyle mockup photo fills the stage instead of floating in it. */
@@ -142,9 +150,11 @@
   translate: none;
 }
 
-.work-card:hover .work-card__stage[data-device="ipad"] .work-card__img {
-  translate: none;
-  scale: 1.03;
+@media (hover: hover) {
+  .work-card:hover .work-card__stage[data-device="ipad"] .work-card__img {
+    translate: none;
+    scale: 1.03;
+  }
 }
 
 .work-card__sheen {
@@ -162,8 +172,10 @@
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
-.work-card:hover .work-card__sheen {
-  opacity: 1;
+@media (hover: hover) {
+  .work-card:hover .work-card__sheen {
+    opacity: 1;
+  }
 }
 
 .work-card__year {
@@ -243,10 +255,16 @@
     translate 0.2s var(--ease-out);
 }
 
-.work-card:hover .work-card__cta,
 .work-card:focus-visible .work-card__cta {
   opacity: 1;
   translate: 0 0;
+}
+
+@media (hover: hover) {
+  .work-card:hover .work-card__cta {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 @media (hover: none) {

@@ -21,6 +21,8 @@ const app = document.querySelector<HTMLElement>("#app");
 if (!app) throw new Error("#app missing from index.html");
 
 const main = document.createElement("main");
+main.id = "main";
+main.tabIndex = -1;
 main.append(
   renderIntro(profile, ui),
   renderWork(caseStudies, ui),

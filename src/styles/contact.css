@@ -33,8 +33,10 @@
   transition: background-size var(--dur-slow) var(--ease-out);
 }
 
-.contact__email:hover {
-  background-size: 100% 1px;
+@media (hover: hover) {
+  .contact__email:hover {
+    background-size: 100% 1px;
+  }
 }
 
 .contact__links {
@@ -68,9 +70,11 @@
   transition: translate var(--dur-base) var(--ease-out);
 }
 
-.link-row:hover .icon {
-  color: var(--fg);
-  translate: 2px -2px;
+@media (hover: hover) {
+  .link-row:hover .icon {
+    color: var(--fg);
+    translate: 2px -2px;
+  }
 }
 
 .colophon {
@@ -91,8 +95,10 @@
   color: var(--fg-muted);
 }
 
-.colophon__top:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  .colophon__top:hover {
+    color: var(--fg);
+  }
 }
 
 .colophon__top .icon {
@@ -100,8 +106,10 @@
   transition: translate var(--dur-base) var(--ease-out);
 }
 
-.colophon__top:hover .icon {
-  translate: 0 -2px;
+@media (hover: hover) {
+  .colophon__top:hover .icon {
+    translate: 0 -2px;
+  }
 }
 
 @media (max-width: 30rem) {

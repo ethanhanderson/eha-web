@@ -81,7 +81,6 @@ export interface Profile {
 /** Fixed interface copy: nav labels, headings, and button labels (I1). */
 export interface UiCopy {
   nav: Record<"work" | "process" | "about" | "contact", string>;
-  availability: string;
   headings: Record<
     "work" | "process" | "about" | "experience" | "education" | "skills" | "contact",
     string
@@ -92,7 +91,17 @@ export interface UiCopy {
   >;
   steps: readonly { step: EvidenceStep; text: string }[];
   actions: Record<
-    "openCase" | "emailMe" | "close" | "next" | "copyEmail" | "copied" | "copyFailed" | "backToTop",
+    | "openCase"
+    | "emailMe"
+    | "skipToContent"
+    | "pauseMotion"
+    | "playMotion"
+    | "close"
+    | "next"
+    | "copyEmail"
+    | "copied"
+    | "copyFailed"
+    | "backToTop",
     string
   >;
   localTime: string;

@@ -44,8 +44,10 @@
   letter-spacing: var(--tracking-display);
 }
 
-.wordmark:hover {
-  background: var(--bg-sunken);
+@media (hover: hover) {
+  .wordmark:hover {
+    background: var(--bg-sunken);
+  }
 }
 
 /* Three stage squares: built, reviewed, tested. They light in sequence on hover. */
@@ -74,16 +76,22 @@
   transition-delay: 100ms;
 }
 
-.wordmark:hover .wordmark__mark span {
-  background: var(--accent);
+@media (hover: hover) {
+  .wordmark:hover .wordmark__mark span {
+    background: var(--accent);
+  }
 }
 
-.wordmark:hover .wordmark__mark span:nth-child(1) {
-  scale: 1 0.6;
+@media (hover: hover) {
+  .wordmark:hover .wordmark__mark span:nth-child(1) {
+    scale: 1 0.6;
+  }
 }
 
-.wordmark:hover .wordmark__mark span:nth-child(2) {
-  scale: 1 0.85;
+@media (hover: hover) {
+  .wordmark:hover .wordmark__mark span:nth-child(2) {
+    scale: 1 0.85;
+  }
 }
 
 .nav {
@@ -103,9 +111,14 @@
   color: var(--fg-muted);
 }
 
-.nav__link:hover,
 .nav__link[aria-current="true"] {
   color: var(--fg);
+}
+
+@media (hover: hover) {
+  .nav__link:hover {
+    color: var(--fg);
+  }
 }
 
 .nav__indicator {
@@ -141,5 +154,17 @@
   .nav__link {
     padding-inline: 0.375rem;
     font-size: var(--text-xs);
+  }
+}
+
+/* Below 360px the name gives way so the four section links still fit (WCAG 1.4.10 reflow at 320px). */
+@media (max-width: 22.5rem) {
+  .wordmark__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

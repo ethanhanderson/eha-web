@@ -13,6 +13,7 @@ export function renderHeader(profile: Profile, ui: UiCopy): HTMLElement {
   return h(
     "header",
     { class: "site-header", "data-sticky-header": "" },
+    h("a", { class: "skip-link", href: "#main" }, ui.actions.skipToContent),
     h(
       "div",
       { class: "site-header__inner" },

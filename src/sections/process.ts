@@ -34,12 +34,25 @@ export function renderProcess(profile: Profile, ui: UiCopy): HTMLElement {
     h(
       "div",
       { class: "stage", "data-shader": "", "data-reveal": "" },
-      h("ol", { class: "stage__steps" }, ...steps),
       h(
-        "p",
-        { class: "stage__attrs", "aria-label": profile.attributes.join(", ") },
-        ...profile.attributes.map((a) => h("span", { "aria-hidden": "true" }, a)),
+        "button",
+        {
+          type: "button",
+          class: "stage__toggle",
+          "data-shader-toggle": "",
+          "data-pause-label": ui.actions.pauseMotion,
+          "data-play-label": ui.actions.playMotion,
+          "aria-pressed": "false",
+        },
+        h("span", { class: "stage__toggle-icon", "aria-hidden": "true" }),
+        h(
+          "span",
+          { class: "stage__toggle-label", "data-toggle-label": "" },
+          ui.actions.pauseMotion,
+        ),
       ),
+      h("ol", { class: "stage__steps" }, ...steps),
+      h("p", { class: "stage__attrs" }, ...profile.attributes.map((a) => h("span", {}, a))),
     ),
   );
 }

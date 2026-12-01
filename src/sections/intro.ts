@@ -81,10 +81,9 @@ export function renderIntro(profile: Profile, ui: UiCopy): HTMLElement {
     h(
       "p",
       { class: "status", "data-reveal": "", style: "--i: 1" },
-      h("span", { class: "status__dot", "aria-hidden": "true" }),
-      h("span", {}, ui.availability),
+      h("span", {}, profile.location),
       h("span", { class: "status__sep", "aria-hidden": "true" }, "·"),
-      h("span", { class: "status__time" }, h("time", { "data-clock": "" }), ` ${profile.location}`),
+      h("span", { class: "status__time" }, h("time", { "data-clock": "" }), ` ${ui.localTime}`),
     ),
     h("p", { class: "intro__lead", "data-reveal": "", style: "--i: 2" }, profile.intro),
     h("div", { "data-reveal": "", style: "--i: 3" }, evidence(ui)),

@@ -86,6 +86,8 @@ class ShaderMount {
   private generation = 0;
   private disposed = false;
   private reduced = prefersReducedMotion();
+  /** Set by the visible pause control (WCAG 2.2.2): a paused field holds its current frame. */
+  private paused = false;
   private intersecting = true;
   private raf = 0;
   private last = -1;
@@ -165,6 +167,7 @@ class ShaderMount {
     this.host.addEventListener("pointermove", onMove);
     this.host.addEventListener("pointerleave", onLeave);
     const offMotion = onMotionChange((reduced) => this.setReduced(reduced));
+    this.bindToggle();
     this.readProgress();
     this.teardown.push(offMotion, () => {
       document.removeEventListener("visibilitychange", onVisibility);
@@ -172,6 +175,27 @@ class ShaderMount {
       this.host.removeEventListener("pointermove", onMove);
       this.host.removeEventListener("pointerleave", onLeave);
     });
+  }
+
+  /** Wires `button[data-shader-toggle]` inside the host: it pauses and resumes the loop and reflects it in aria-pressed. */
+  private bindToggle(): void {
+    const button = this.host.querySelector<HTMLButtonElement>("button[data-shader-toggle]");
+    if (!button) return;
+    const label = button.querySelector<HTMLElement>("[data-toggle-label]") ?? button;
+    const sync = (): void => {
+      button.setAttribute("aria-pressed", String(this.paused));
+      label.textContent =
+        (this.paused ? button.dataset.playLabel : button.dataset.pauseLabel) ?? "";
+      this.host.toggleAttribute("data-paused", this.paused);
+    };
+    const onClick = (): void => {
+      this.paused = !this.paused;
+      sync();
+      this.updateLoop();
+    };
+    sync();
+    button.addEventListener("click", onClick);
+    this.teardown.push(() => button.removeEventListener("click", onClick));
   }
 
   private observeSize(): void {
@@ -240,7 +264,12 @@ class ShaderMount {
   private shouldRun(): boolean {
     const visible = typeof document === "undefined" || document.visibilityState !== "hidden";
     return (
-      this.renderer !== null && !this.reduced && this.intersecting && visible && !this.disposed
+      this.renderer !== null &&
+      !this.reduced &&
+      !this.paused &&
+      this.intersecting &&
+      visible &&
+      !this.disposed
     );
   }
 
@@ -307,6 +336,8 @@ class ShaderMount {
  * the backend name. Renders only while `host` is in view and the tab is visible; time does not jump on resume.
  * Reduced motion (I3), at start or at runtime: stop the loop, draw one still frame, redraw once after each resize.
  * Device loss: fall to the next backend. Device pixel ratio is capped at 2.
+ * Pause control (WCAG 2.2.2): a `button[data-shader-toggle]` inside the host pauses and resumes the loop;
+ * its `aria-pressed` and its `[data-toggle-label]` text (from `data-pause-label` / `data-play-label`) follow the state.
  * Returns cleanup that stops the loop, cancels a pending async init, and destroys the renderer.
  */
 export function mountShader(host: HTMLElement): Cleanup {

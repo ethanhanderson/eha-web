@@ -1,9 +1,8 @@
 import type { UiCopy } from "./types.ts";
 
-// Fixed interface copy (I1). Steps text follows the brand's Built → Reviewed → Tested sequence.
+// Fixed interface copy (I1). Steps text follows the brand’s Built → Reviewed → Tested sequence.
 export const ui: UiCopy = {
   nav: { work: "Work", process: "Process", about: "About", contact: "Contact" },
-  availability: "Open to junior roles, January 2027",
   headings: {
     work: "Selected work",
     process: "How I work",
@@ -26,11 +25,11 @@ export const ui: UiCopy = {
   steps: [
     {
       step: "Built",
-      text: "AI agents turn the idea into specs, then build from them. I set the architecture first.",
+      text: "AI agents turn each product idea into specs, then build from those specs.",
     },
     {
       step: "Reviewed",
-      text: "I read every change against the spec and refine the design to my standard.",
+      text: "I test every feature and refine the design to my standard.",
     },
     {
       step: "Tested",
@@ -40,14 +39,17 @@ export const ui: UiCopy = {
   actions: {
     openCase: "Read case study",
     emailMe: "Email me",
+    skipToContent: "Skip to content",
+    pauseMotion: "Pause animation",
+    playMotion: "Play animation",
     close: "Close",
     next: "Next case study",
     copyEmail: "Copy email",
     copied: "Copied",
-    copyFailed: "Press ⌘C to copy",
+    copyFailed: "Copy failed. Select the address to copy it.",
     backToTop: "Back to top",
   },
-  localTime: "Local time",
+  localTime: "local time",
   processLead:
     "AI agents build fast. I make sure every change is reviewed and tested before it ships.",
   contactLead:

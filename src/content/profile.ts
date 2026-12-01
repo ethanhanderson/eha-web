@@ -10,9 +10,9 @@ export const profile: Profile = {
   intro:
     "I build AI-assisted web apps for collaborative teams, then review, test, and correct them before they ship.",
   about: [
-    "I practice AI-assisted web development for collaborative teams. My work is precise and direct, and teammates can feel assured because the impact is reliable. What sets it apart is that it's verifiable: I ship with AI speed, then review, test, and correct before anything leaves my desk.",
-    "Right now I'm building with TypeScript, React, and Next.js on Supabase and PostgreSQL, plus Swift and SwiftUI for native apps. I'm finishing a BS in Web Development at ASU, expected December 2026.",
-    "I'm moving from web into desktop and native apps, and I care most about tools for church and live-production teams.",
+    "I practice AI-assisted web development for collaborative teams. My work is precise and direct, and teammates can feel assured because the impact is reliable. What sets it apart is that it’s verifiable: I ship with AI speed, then review, test, and correct before anything leaves my desk.",
+    "Right now I’m building with TypeScript, React, and Next.js on Supabase and PostgreSQL, plus Swift and SwiftUI for native apps. I’m finishing a BS in Web Development at ASU, expected December 2026.",
+    "I’m moving from web into desktop and native apps, and I care most about tools for church and live-production teams.",
   ],
   positioning: "AI-assisted web development for collaborative teams.",
   attributes: ["Precise", "Direct", "Assured", "Reliable", "Verifiable"],
