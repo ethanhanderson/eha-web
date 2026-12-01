@@ -1,0 +1,43 @@
+/* Framed screenshots. The bezel is baked into the image, so the frame only sizes and shades it (I9). */
+.device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.device__img {
+  width: auto;
+  max-width: 100%;
+  max-height: 32rem;
+  object-fit: contain;
+  filter: var(--drop-device);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    translate var(--dur-slow) var(--ease-out);
+}
+
+.device[data-loaded] .device__img {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.device[data-device="watch"] .device__img {
+  max-height: 14rem;
+}
+
+.device[data-device="macbook"] .device__img,
+.device[data-device="display"] .device__img {
+  max-height: 26rem;
+}
+
+.device__caption {
+  max-width: 28ch;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  text-align: center;
+  color: var(--fg-muted);
+}

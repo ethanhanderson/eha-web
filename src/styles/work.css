@@ -1,0 +1,224 @@
+/* Work cards: a framed, tinted stage with the device, then the name and summary. */
+.work__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.work-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 30%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  border-radius: var(--radius-lg);
+  outline-offset: 6px;
+}
+
+/* 4px frame around a 12px-radius stage (hamzaalabou card recipe). */
+.work-card__frame {
+  position: relative;
+  display: block;
+  padding: var(--space-1);
+  border-radius: calc(var(--radius-md) + var(--space-1));
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    box-shadow 0.2s ease-out,
+    transform var(--dur-slow) var(--ease-out),
+    scale var(--dur-press) var(--ease-out);
+}
+
+.work-card[data-tilt-active] .work-card__frame {
+  transition:
+    box-shadow 0.2s ease-out,
+    transform 80ms linear;
+}
+
+.work-card:hover .work-card__frame {
+  box-shadow: var(--shadow-md);
+}
+
+.work-card:active .work-card__frame {
+  scale: 0.99;
+}
+
+.work-card__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--tint-cobalt);
+  isolation: isolate;
+}
+
+.work-card__stage[data-accent="violet"] {
+  background: var(--tint-violet);
+}
+
+.work-card__stage[data-accent="cyan"] {
+  background: var(--tint-cyan);
+}
+
+.work-card__stage[data-accent="seafoam"] {
+  background: var(--tint-seafoam);
+}
+
+.work-card__stage[data-accent="amber"] {
+  background: var(--tint-amber);
+}
+
+/* Soft light that follows the pointer across the stage. */
+.work-card__glow {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background: radial-gradient(
+    40% 50% at var(--mx) var(--my),
+    color-mix(in oklab, var(--white) 55%, transparent),
+    transparent 70%
+  );
+  opacity: 0.6;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.work-card:hover .work-card__glow {
+  opacity: 1;
+}
+
+.work-card__img {
+  width: auto;
+  height: 88%;
+  max-width: 92%;
+  object-fit: contain;
+  filter: var(--drop-device);
+  translate: 0 4%;
+  transition:
+    translate var(--dur-slow) var(--ease-out),
+    scale var(--dur-slow) var(--ease-out);
+}
+
+.work-card__stage[data-device="iphone"] .work-card__img,
+.work-card__stage[data-device="watch"] .work-card__img {
+  height: 92%;
+}
+
+.work-card:hover .work-card__img {
+  translate: 0 1%;
+  scale: 1.02;
+}
+
+.work-card__sheen {
+  position: absolute;
+  inset: var(--space-1);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+  background: radial-gradient(
+    60% 60% at var(--mx) var(--my),
+    color-mix(in oklab, var(--white) 18%, transparent),
+    transparent 60%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.work-card:hover .work-card__sheen {
+  opacity: 1;
+}
+
+.work-card__year {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  color: var(--paper);
+  background: color-mix(in oklab, var(--charcoal) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.work-card__text {
+  display: block;
+  padding-inline: var(--space-1);
+  line-height: 1.5;
+}
+
+.work-card__name {
+  font-weight: var(--weight-medium);
+  color: var(--fg);
+}
+
+.work-card__summary {
+  color: var(--fg-muted);
+}
+
+.work-card__summary::before {
+  content: " ";
+}
+
+.work-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--fg-faint);
+}
+
+.work-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.work-card__status::before,
+.case__status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+[data-status="live"]::before {
+  background: var(--status-live);
+}
+
+[data-status="in-development"]::before {
+  background: var(--cyan);
+}
+
+/* "Read case study ↗" slides in on hover, like the reference card pill. */
+.work-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  color: var(--fg);
+  opacity: 0;
+  translate: -6px 0;
+  transition:
+    opacity 0.2s var(--ease-out),
+    translate 0.2s var(--ease-out);
+}
+
+.work-card:hover .work-card__cta,
+.work-card:focus-visible .work-card__cta {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (hover: none) {
+  .work-card__cta {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

@@ -1,0 +1,118 @@
+/* Contact block and colophon. */
+.contact {
+  margin-top: var(--section-gap);
+  padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom));
+}
+
+.contact__line {
+  margin-bottom: var(--space-5);
+  font-weight: var(--weight-medium);
+  max-width: 46ch;
+}
+
+.contact__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.contact__email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-display);
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
+  transition: background-size var(--dur-slow) var(--ease-out);
+}
+
+.contact__email:hover {
+  background-size: 100% 1px;
+}
+
+.contact__links {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-4);
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.link-row__label {
+  font-weight: var(--weight-medium);
+}
+
+.link-row__url {
+  flex: 1;
+  color: var(--fg-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.link-row .icon {
+  color: var(--fg-faint);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    translate var(--dur-base) var(--ease-out);
+}
+
+.link-row:hover .icon {
+  color: var(--fg);
+  translate: 2px -2px;
+}
+
+.colophon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+  font-size: var(--text-xs);
+  color: var(--fg-faint);
+}
+
+.colophon__top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  color: var(--fg-muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.colophon__top:hover {
+  color: var(--fg);
+}
+
+.colophon__top .icon {
+  width: 0.875rem;
+  transition: translate var(--dur-base) var(--ease-out);
+}
+
+.colophon__top:hover .icon {
+  translate: 0 -2px;
+}
+
+@media (max-width: 30rem) {
+  .contact__email {
+    font-size: var(--text-md);
+  }
+
+  .colophon__note {
+    display: none;
+  }
+}

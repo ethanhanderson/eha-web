@@ -36,12 +36,20 @@ export const ui: UiCopy = {
   ],
   actions: {
     openCase: "Read case study",
+    emailMe: "Email me",
     close: "Close",
+    next: "Next case study",
     copyEmail: "Copy email",
     copied: "Copied",
     copyFailed: "Press ⌘C to copy",
     backToTop: "Back to top",
   },
   localTime: "Local time",
+  processLead:
+    "AI agents build fast. I make sure every change is reviewed and tested before it ships.",
+  contactLead:
+    "Building something with a team that needs work it can verify? I would like to hear about it.",
+  caseEyebrow: "Case study",
+  casePager: "Case studies",
   colophon: "Set in Space Grotesk, Inter, and IBM Plex Mono. Built with Vite+ and WebGPU.",
 };

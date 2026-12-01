@@ -57,7 +57,7 @@
 
   --text-xs: 0.75rem; /* 12 mono labels */
   --text-sm: 0.8125rem; /* 13 meta */
-  --text-base: 0.9375rem; /* 15 body */
+  --text-base: 0.9375rem; /* 15 body (hamzaalabou) */
   --text-md: 1.0625rem; /* 17 lead */
   --text-lg: 1.375rem; /* 22 section title */
   --text-xl: 2rem; /* 32 dialog title */
@@ -65,7 +65,7 @@
 
   --leading-tight: 1.1;
   --leading-snug: 1.3;
-  --leading-body: 1.6;
+  --leading-body: 1.65; /* 24.75px at 15px */
   --tracking-display: -0.02em;
   --tracking-mono: 0.04em;
 
@@ -88,11 +88,12 @@
   --space-24: 6rem;
 
   /* ---- Layout: fixed-width column ---- */
-  --column: 40rem; /* 640px reading column */
-  --column-wide: 52rem; /* breakout for media */
-  --gutter: var(--space-5);
-  --section-gap: var(--space-24);
+  --column: 39.25rem; /* 628px content column (anishfn 676 outer - 2 × 24 padding) */
+  --column-wide: 47.5rem; /* 760px dialog sheet */
+  --gutter: var(--space-6); /* 24px side padding at every width */
+  --section-gap: var(--space-24); /* 96px (hamzaalabou), 64px on phones */
   --header-h: 3.5rem;
+  --stage-h: 27.5rem; /* 440px shader stage */
 
   /* ---- Shape ---- */
   --radius-xs: 0.375rem;
@@ -104,20 +105,30 @@
   --hairline: 1px;
 
   /* ---- Elevation ---- */
-  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 1px hsl(var(--shadow-color) / 0.04);
+  --ring: 0 0 0 1px color-mix(in oklab, var(--charcoal) 6%, transparent);
+  --ring-strong: 0 0 0 1px color-mix(in oklab, var(--charcoal) 9%, transparent);
+  --shadow-sm:
+    var(--ring), 0 1px 2px -1px hsl(var(--shadow-color) / 0.06),
+    0 2px 4px 0 hsl(var(--shadow-color) / 0.04);
   --shadow-md:
-    0 2px 4px hsl(var(--shadow-color) / 0.05), 0 8px 24px -6px hsl(var(--shadow-color) / 0.12);
+    var(--ring-strong), 0 1px 3px -1px hsl(var(--shadow-color) / 0.08),
+    0 8px 24px -6px hsl(var(--shadow-color) / 0.1);
   --shadow-lg:
-    0 4px 8px hsl(var(--shadow-color) / 0.06), 0 24px 64px -12px hsl(var(--shadow-color) / 0.28);
+    var(--ring-strong), 0 4px 8px hsl(var(--shadow-color) / 0.06),
+    0 24px 64px -12px hsl(var(--shadow-color) / 0.28);
+
+  --drop-device: drop-shadow(0 18px 24px hsl(var(--shadow-color) / 0.2))
+    drop-shadow(0 2px 4px hsl(var(--shadow-color) / 0.1));
 
   /* ---- Motion ---- */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* anishfn */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1); /* hamzaalabou */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-spring: linear(0, 0.18 7%, 0.6 18%, 0.92 30%, 1.03 41%, 1.04 50%, 1.01 66%, 1);
   --dur-press: 120ms;
-  --dur-fast: 180ms;
-  --dur-base: 280ms;
-  --dur-slow: 520ms;
+  --dur-fast: 150ms;
+  --dur-base: 260ms;
+  --dur-slow: 500ms;
   --stagger: 60ms;
 
   color-scheme: light dark;
@@ -139,6 +150,8 @@
     --selection: color-mix(in oklab, var(--cyan) 28%, transparent);
     --stage: var(--charcoal-2);
     --shadow-color: 220 40% 2%;
+    --ring: 0 0 0 1px color-mix(in oklab, var(--paper) 7%, transparent);
+    --ring-strong: 0 0 0 1px color-mix(in oklab, var(--paper) 11%, transparent);
     --tint-cobalt: color-mix(in oklab, var(--cobalt) 22%, var(--charcoal));
     --tint-violet: color-mix(in oklab, var(--violet) 26%, var(--charcoal));
     --tint-cyan: color-mix(in oklab, var(--cyan) 14%, var(--charcoal));

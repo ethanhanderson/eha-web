@@ -92,9 +92,16 @@ export interface UiCopy {
   >;
   steps: readonly { step: EvidenceStep; text: string }[];
   actions: Record<
-    "openCase" | "close" | "copyEmail" | "copied" | "copyFailed" | "backToTop",
+    "openCase" | "emailMe" | "close" | "next" | "copyEmail" | "copied" | "copyFailed" | "backToTop",
     string
   >;
   localTime: string;
+  /** One line under the process label. */
+  processLead: string;
+  /** One line under the contact label. */
+  contactLead: string;
+  /** Dialog eyebrow before the counter, e.g. "Case study" → "Case study 01 / 03". */
+  caseEyebrow: string;
+  casePager: string;
   colophon: string;
 }

@@ -1,9 +1,15 @@
 // One source of truth for motion preferences (I3). Every JS-driven animation reads
 // `prefersReducedMotion()` or subscribes with `onMotionChange` before it runs.
 
-/** Ensures: returns the live value of `(prefers-reduced-motion: reduce)`. */
+const QUERY = "(prefers-reduced-motion: reduce)";
+
+function media(): MediaQueryList | null {
+  return typeof matchMedia === "function" ? matchMedia(QUERY) : null;
+}
+
+/** Ensures: returns the live value of `(prefers-reduced-motion: reduce)`; false when matchMedia is missing. */
 export function prefersReducedMotion(): boolean {
-  throw new Error("not implemented");
+  return media()?.matches ?? false;
 }
 
 /**
@@ -11,7 +17,11 @@ export function prefersReducedMotion(): boolean {
  * Ensures: returns a function that removes the listener.
  */
 export function onMotionChange(cb: (reduced: boolean) => void): () => void {
-  throw new Error("not implemented");
+  const mq = media();
+  if (!mq) return () => {};
+  const listener = (event: MediaQueryListEvent): void => cb(event.matches);
+  mq.addEventListener("change", listener);
+  return () => mq.removeEventListener("change", listener);
 }
 
 /** Cleanup function returned by every `init*` interaction. */

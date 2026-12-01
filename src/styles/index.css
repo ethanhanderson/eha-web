@@ -5,3 +5,11 @@
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "./tokens.css";
 @import "./base.css";
+@import "./header.css";
+@import "./intro.css";
+@import "./work.css";
+@import "./stage.css";
+@import "./about.css";
+@import "./contact.css";
+@import "./device.css";
+@import "./dialog.css";

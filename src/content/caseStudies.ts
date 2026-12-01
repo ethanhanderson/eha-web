@@ -39,8 +39,8 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         device: "ipad",
         src: "/shots/sunday-manager/cover.png",
-        width: 1600,
-        height: 1200,
+        width: 939,
+        height: 1400,
         alt: "Sunday Manager on iPad: the home screen with the upcoming set and the song library.",
         caption: "Home screen with the upcoming set and the song library.",
       },
@@ -81,8 +81,8 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         device: "macbook",
         src: "/shots/church-presenter/cover.png",
-        width: 1600,
-        height: 1000,
+        width: 1127,
+        height: 1400,
         alt: "Church Presenter: the main presenting screen with slide thumbnails and a live output preview.",
         caption: "The main presenting screen, with slide thumbnails and a live output preview.",
       },
@@ -122,8 +122,8 @@ export const caseStudies: readonly CaseStudy[] = [
       {
         device: "iphone",
         src: "/shots/pickleball/cover.png",
-        width: 1200,
-        height: 1600,
+        width: 1400,
+        height: 1400,
         alt: "Pickleball app on iPhone: the home screen with weekly stats, live court activity, and the next scheduled game.",
         caption: "Home screen with weekly stats, live court activity, and the next scheduled game.",
       },

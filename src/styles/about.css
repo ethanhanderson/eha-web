@@ -1,0 +1,83 @@
+/* About, experience and education rows, skills grid. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.row__main,
+.row__when {
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.row__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.4;
+}
+
+.row__title {
+  font-weight: var(--weight-medium);
+}
+
+.row__sub {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.row__when {
+  display: grid;
+  place-items: center;
+  width: 9rem;
+  flex: none;
+  padding: 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skills__group {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.skills__group dt {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.skills__group dd {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .row__when {
+    width: 6.5rem;
+  }
+
+  .skills__group {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+}
