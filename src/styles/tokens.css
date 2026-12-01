@@ -12,7 +12,7 @@
   --charcoal-2: #2a3037;
   --charcoal-3: #353c44;
   --graphite: #5c636b;
-  --stone: #8b9097;
+  --stone: #6a6f76; /* 4.5:1 on paper for 12px labels */
   --cobalt: #2454c6;
   --cobalt-bright: #4a78e8;
   --seafoam: #b8d6cc;
@@ -142,7 +142,11 @@
     --bg-sunken: color-mix(in oklab, var(--charcoal) 60%, var(--black));
     --fg: var(--paper);
     --fg-muted: color-mix(in oklab, var(--paper) 64%, transparent);
-    --fg-faint: color-mix(in oklab, var(--paper) 42%, transparent);
+    --fg-faint: color-mix(
+      in oklab,
+      var(--paper) 52%,
+      transparent
+    ); /* about 5:1 on the dark background */
     --line: color-mix(in oklab, var(--paper) 10%, transparent);
     --line-strong: color-mix(in oklab, var(--paper) 18%, transparent);
     --accent: var(--cobalt-bright);

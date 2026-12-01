@@ -16,7 +16,7 @@ Enforced by: `scripts/verify.sh`
 
 WHEN `prefers-reduced-motion: reduce` is on, at load or when it changes at runtime, THE SITE SHALL run no looping or pointer-driven animation: the shader draws one still frame, tilt resets and stops, reveals show at once, the dialog opens and closes without a transition, smooth scroll is off. CSS transitions above `--dur-fast` and all keyframe animations are disabled in the same media query.
 Participants: `mountShader`, `initTilt`, `initReveal`, `initScrollSpy`, `initCopy`, `CaseDialog`, `base.css`
-Enforced by: `scripts/verify.sh` (loops only in shader/interactions/components; a reduced-motion block exists); e2e test with reduced-motion emulation
+Enforced by: `scripts/verify.sh` (loops only in shader/interactions/components; a reduced-motion block exists); manual browser check (CAVEATS C8)
 
 ## I4 — Tokens are the only raw values
 
@@ -28,7 +28,7 @@ Enforced by: `scripts/verify.sh`
 
 One `CaseDialog` instance and one `<dialog>` exist. Only `CaseDialog` calls `showModal`/`close`. While open, page scroll is locked (one lock handle) and only `.case-dialog__body` scrolls; Esc, backdrop, the close button, and the Back button all close it the same way; on close, focus returns to the card for that study and the hash is removed without a scroll jump.
 Participants: `CaseDialog.open`, `CaseDialog.close`, `CaseDialog.bind`, `lockScroll`
-Enforced by: `scripts/verify.sh` (no showModal/close elsewhere); `test/caseDialog.test.ts`; e2e test (hash, Back, focus, scroll lock)
+Enforced by: `scripts/verify.sh` (no showModal/close elsewhere); `test/caseDialog.test.ts`; manual browser check of hash, Esc, focus, scroll lock (CAVEATS C8)
 
 ## I6 — Case ids are unique and routable
 
@@ -52,4 +52,4 @@ Enforced by: `scripts/verify.sh`; `test/dom.test.ts`
 
 At a 390px viewport, no element causes horizontal page scroll, the header fits on one row, every device frame scales to the column (`max-width: 100%; height: auto`), and the dialog fits inside `100dvh` with safe-area padding.
 Participants: `base.css`, section CSS, `renderDevice`, `CaseDialog`
-Enforced by: e2e test at 390x844 (`scrollWidth <= clientWidth`)
+Enforced by: manual browser check at 390x844, `scrollWidth == clientWidth` (CAVEATS C8)

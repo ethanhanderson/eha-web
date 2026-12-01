@@ -32,7 +32,10 @@ export const ui: UiCopy = {
       step: "Reviewed",
       text: "I read every change against the spec and refine the design to my standard.",
     },
-    { step: "Tested", text: "Unit, UI, and manual tests run before anything leaves my desk." },
+    {
+      step: "Tested",
+      text: "Agents run the repetitive checks, such as unit tests, UI tests, and benchmarks.",
+    },
   ],
   actions: {
     openCase: "Read case study",
