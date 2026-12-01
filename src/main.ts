@@ -14,7 +14,6 @@ import { initClock } from "./interactions/clock.ts";
 import { initCopy } from "./interactions/copyEmail.ts";
 import { initReveal } from "./interactions/reveal.ts";
 import { initScrollSpy } from "./interactions/scrollSpy.ts";
-import { initTilt } from "./interactions/tilt.ts";
 
 // Composition root: builds the page from content, then wires behavior. No copy lives here (I1).
 const app = document.querySelector<HTMLElement>("#app");
@@ -49,5 +48,4 @@ run("clock", () => initClock(app, profile.timeZone));
 run("copy", () => initCopy(app));
 run("reveal", () => initReveal(app));
 run("scrollSpy", () => initScrollSpy(app));
-run("tilt", () => initTilt(app));
 document.documentElement.classList.remove("no-js");

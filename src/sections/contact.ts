@@ -5,7 +5,6 @@ import { SECTION_IDS } from "./ids.ts";
 
 /** Contact and footer: email (copy button), links, colophon. Ensures: <footer id="contact">. */
 export function renderContact(profile: Profile, ui: UiCopy): HTMLElement {
-  const year = String(new Date().getFullYear());
   return h(
     "footer",
     { class: "contact section", id: SECTION_IDS.contact, "aria-labelledby": "contact-label" },
@@ -58,12 +57,7 @@ export function renderContact(profile: Profile, ui: UiCopy): HTMLElement {
     h(
       "div",
       { class: "colophon" },
-      h(
-        "p",
-        {},
-        `© ${year} ${profile.name}`,
-        h("span", { class: "colophon__note" }, ` · ${ui.colophon}`),
-      ),
+      h("p", {}, ui.colophon),
       h(
         "a",
         { class: "colophon__top", href: `#${SECTION_IDS.intro}` },

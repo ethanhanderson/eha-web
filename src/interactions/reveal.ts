@@ -3,63 +3,47 @@ import type { Cleanup } from "../lib/motion.ts";
 
 const IN = "is-in";
 
-function inViewNow(el: Element): boolean {
+function aboveFold(el: Element): boolean {
   const rect = el.getBoundingClientRect();
   return rect.bottom > 0 && rect.top < window.innerHeight;
 }
 
 /**
- * Adds `is-in` to `[data-reveal]` elements once as they enter the viewport, with a stagger from `--i`.
- * Ensures: under reduced motion (at start or at runtime) marks all elements `is-in` at once (I3);
- * elements above the fold on load are marked without a delay longer than one stagger step.
+ * Load entrance: `[data-reveal]` elements inside the first viewport animate in once when the page loads,
+ * staggered by `--i`. Every other element is marked `is-in` at once, so nothing animates on scroll.
+ * Ensures: under reduced motion (at start or at runtime) all elements are `is-in` at once (I3).
  */
 export function initReveal(root: HTMLElement): Cleanup {
   const items = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
-  let observer: IntersectionObserver | null = null;
-  let frame = 0;
-  let stopped = false;
-
-  const markAll = (): void => {
-    observer?.disconnect();
+  const showAll = (): void => {
     for (const el of items) el.classList.add(IN);
   };
+  if (prefersReducedMotion() || typeof requestAnimationFrame !== "function") {
+    showAll();
+    return () => {};
+  }
 
-  const reveal = (el: HTMLElement): void => {
-    el.classList.add(IN);
-    observer?.unobserve(el);
-  };
+  // Below-the-fold content is shown before the first paint, so it never transitions.
+  const entering = items.filter(aboveFold);
+  for (const el of items) if (!entering.includes(el)) el.classList.add(IN);
 
+  // Two frames: the hidden state must paint once before the class flips, or no transition runs.
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      for (const el of entering) el.classList.add(IN);
+    });
+  });
   const stopMotion = onMotionChange((reduced) => {
-    if (reduced && !stopped) markAll();
+    if (reduced) showAll();
   });
 
-  const cleanup: Cleanup = () => {
+  let stopped = false;
+  return () => {
     if (stopped) return;
     stopped = true;
     stopMotion();
-    observer?.disconnect();
     if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    showAll();
   };
-
-  if (prefersReducedMotion() || typeof IntersectionObserver !== "function") {
-    markAll();
-    return cleanup;
-  }
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting && entry.target instanceof HTMLElement) reveal(entry.target);
-      }
-    },
-    { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
-  );
-  for (const el of items) observer.observe(el);
-
-  frame = requestAnimationFrame(() => {
-    frame = 0;
-    for (const el of items) if (inViewNow(el)) reveal(el);
-  });
-  return cleanup;
 }

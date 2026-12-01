@@ -56,5 +56,5 @@ export const ui: UiCopy = {
     "Building something with a team that needs work it can verify? I would like to hear about it.",
   caseEyebrow: "Case study",
   casePager: "Case studies",
-  colophon: "Set in Space Grotesk, Inter, and IBM Plex Mono. Built with Vite+ and WebGPU.",
+  colophon: "Designed and built by Ethan Anderson in Phoenix, Arizona.",
 };

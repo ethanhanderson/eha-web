@@ -34,15 +34,10 @@ function card(study: CaseStudy, index: number, ui: UiCopy): HTMLElement {
         type: "button",
         class: "work-card",
         "data-case-id": study.id,
-        "data-tilt": "",
+
         "aria-haspopup": "dialog",
       },
-      h(
-        "span",
-        { class: "work-card__frame" },
-        cover(study, index),
-        h("span", { class: "work-card__sheen", "aria-hidden": "true" }),
-      ),
+      h("span", { class: "work-card__frame" }, cover(study, index)),
       h(
         "span",
         { class: "work-card__text" },

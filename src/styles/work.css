@@ -6,10 +6,6 @@
 }
 
 .work-card {
-  --rx: 0deg;
-  --ry: 0deg;
-  --mx: 50%;
-  --my: 30%;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -27,17 +23,9 @@
   border-radius: var(--radius-lg);
   background: var(--bg-raised);
   box-shadow: var(--shadow-sm);
-  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
   transition:
     box-shadow 0.2s ease-out,
-    transform var(--dur-slow) var(--ease-out),
     scale var(--dur-press) var(--ease-out);
-}
-
-.work-card[data-tilt-active] .work-card__frame {
-  transition:
-    box-shadow 0.2s ease-out,
-    transform 80ms linear;
 }
 
 @media (hover: hover) {
@@ -84,7 +72,7 @@
   inset: -20%;
   z-index: -1;
   background: radial-gradient(
-    40% 50% at var(--mx) var(--my),
+    40% 50% at 50% 30%,
     color-mix(in oklab, var(--white) 55%, transparent),
     transparent 70%
   );
@@ -108,16 +96,6 @@
   max-height: 82%;
   filter: var(--drop-device);
   translate: -50% -46%;
-  transition:
-    translate var(--dur-slow) var(--ease-out),
-    scale var(--dur-slow) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .work-card:hover .work-card__img {
-    translate: -50% -49%;
-    scale: 1.015;
-  }
 }
 
 /* Phones rise from the bottom edge and crop, so the screen reads at card size. */
@@ -129,12 +107,6 @@
   translate: -50% 0;
 }
 
-@media (hover: hover) {
-  .work-card:hover .work-card__stage[data-device="iphone"] .work-card__img {
-    translate: -50% -3%;
-  }
-}
-
 /* The display sits low so its screen fills the card; the stand crops at the bottom edge. */
 .work-card__stage[data-device="display"] .work-card__img,
 .work-card__stage[data-device="macbook"] .work-card__img {
@@ -143,13 +115,6 @@
   max-width: none;
   max-height: none;
   translate: -50% 0;
-}
-
-@media (hover: hover) {
-  .work-card:hover .work-card__stage[data-device="display"] .work-card__img,
-  .work-card:hover .work-card__stage[data-device="macbook"] .work-card__img {
-    translate: -50% -2%;
-  }
 }
 
 /* A lifestyle mockup photo fills the stage instead of floating in it. */
@@ -165,34 +130,6 @@
   object-position: 50% 62%;
   filter: none;
   translate: none;
-}
-
-@media (hover: hover) {
-  .work-card:hover .work-card__stage[data-device="ipad"] .work-card__img {
-    translate: none;
-    scale: 1.03;
-  }
-}
-
-.work-card__sheen {
-  position: absolute;
-  inset: var(--frame-pad);
-  border-radius: calc(var(--radius-lg) - var(--frame-pad));
-  pointer-events: none;
-  background: radial-gradient(
-    60% 60% at var(--mx) var(--my),
-    color-mix(in oklab, var(--white) 18%, transparent),
-    transparent 60%
-  );
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .work-card:hover .work-card__sheen {
-    opacity: 1;
-  }
 }
 
 .work-card__year {

@@ -37,9 +37,8 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
 - **interactions** — `src/interactions/` — small behaviors, each `init*(root): Cleanup` (I3).
   - `clock.ts` — `initClock(root, timeZone)`
   - `copyEmail.ts` — `initCopy(root)`
-  - `reveal.ts` — `initReveal(root)`
+  - `reveal.ts` — `initReveal(root)` (load entrance for above-the-fold content only)
   - `scrollSpy.ts` — `initScrollSpy(root)`
-  - `tilt.ts` — `initTilt(root)`
 - **styles** — `src/styles/` — `tokens.css` (only raw values, I4), `base.css`, one CSS file per section/component.
 - **app** — `src/main.ts` — composition root: render sections, create `CaseDialog`, mount shader, init interactions.
 - **assets** — `public/shots/<case-id>/` — pre-composited device-frame images (bezels from Apple Design Resources).
@@ -70,7 +69,7 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
 - `src/shader/backend.ts` — `test/backend.test.ts`
 - `src/components/caseDialog.ts` — `test/caseDialog.test.ts`
 - `src/shader/mount.ts` — `test/mount.test.ts`
-- `src/interactions/*` — `test/interactions/{clock,copyEmail,reveal,scrollSpy,tilt}.test.ts`
+- `src/interactions/*` — `test/interactions/{clock,copyEmail,reveal,scrollSpy}.test.ts`
 - whole page (render, dialog open/close/scroll, shader backend, 390px layout) — `test/e2e/site.e2e.mjs` (not written; checked by hand with agent-browser at 1280px and 390px, see CAVEATS C8)
 - verifiers — `scripts/verify.sh` (I1, I2, I3, I4, I5, I8, accent tokens), run by `vp run verify`; `vp lint` complexity ≤ 10 (erosion)
 
