@@ -49,39 +49,6 @@ function placeChip(profile: Profile): HTMLElement {
   );
 }
 
-// Caret icons from the Nucleo UI family (18px outline), inlined so the hero needs no change to the shared icon set.
-const EXPAND_PATHS = [
-  "M8.646,14.25H4c-.138,0-.25-.112-.25-.25v-4.646c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z",
-  "M9.354,3.75h4.646c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177l-4.646-4.646c-.157-.157-.046-.427,.177-.427Z",
-];
-const COLLAPSE_PATHS = [
-  "M15.146,7.75h-4.646c-.138,0-.25-.112-.25-.25V2.854c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z",
-  "M2.854,10.25H7.5c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177L2.677,10.677c-.157-.157-.046-.427,.177-.427Z",
-];
-
-function caretIcon(paths: readonly string[]): SVGElement {
-  return svg(
-    "svg",
-    {
-      class: "icon",
-      viewBox: "0 0 18 18",
-      width: "16",
-      height: "16",
-      fill: "none",
-      "aria-hidden": "true",
-      focusable: "false",
-    },
-    ...paths.map((d) =>
-      svg("path", {
-        d,
-        stroke: "currentColor",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-      }),
-    ),
-  );
-}
-
 // Preview image for each preset, captured from the scene itself (public/scene/previews/).
 const PREVIEWS: Readonly<Record<string, string>> = {
   [String(7.5 * 3600)]: "sunrise",
@@ -122,7 +89,7 @@ function stateCard(group: "time" | "weather", value: string, label: string): HTM
       h("span"),
       h("span"),
     ),
-    h("span", { class: "scene-card__label" }, label),
+    h("span", { class: "scene-card__label" }, icon("check", "icon scene-card__check"), label),
   );
 }
 
@@ -165,7 +132,7 @@ function explorer(ui: UiCopy): HTMLElement[] {
       "aria-expanded": "false",
       "aria-controls": "scene-panel",
     },
-    caretIcon(EXPAND_PATHS),
+    icon("caret-maximize-diagonal"),
     h("span", { class: "visually-hidden" }, m.open),
   );
   const panel = h(
@@ -193,7 +160,7 @@ function explorer(ui: UiCopy): HTMLElement[] {
       h(
         "button",
         { type: "button", class: "hero__round", title: m.close, "data-scene-collapse": "" },
-        caretIcon(COLLAPSE_PATHS),
+        icon("caret-minimize-diagonal"),
         h("span", { class: "visually-hidden" }, m.close),
       ),
     ),
