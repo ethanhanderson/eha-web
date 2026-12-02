@@ -1,6 +1,7 @@
 import type { Profile, UiCopy } from "../content/types.ts";
 import { h, svg } from "../lib/dom.ts";
 import { icon } from "./parts.ts";
+import type { NucleoName } from "../icons/nucleo.ts";
 import { SECTION_IDS } from "./ids.ts";
 
 /** Stacked blur layers: each one blurs more and is masked to a lower band, so the blur ramps up toward the bottom. */
@@ -49,30 +50,77 @@ function placeChip(profile: Profile): HTMLElement {
   );
 }
 
-function presetButton(group: "time" | "weather", value: string, label: string): HTMLElement {
+// Icons for the presets, keyed by preset value (seconds since midnight, or weather name).
+const TIME_ICONS: Readonly<Record<number, NucleoName>> = {
+  [7.5 * 3600]: "sunrise",
+  [12 * 3600]: "sun",
+  [17.25 * 3600]: "sunset",
+  [22 * 3600]: "moon-stars",
+};
+const WEATHER_ICONS: Readonly<Record<string, NucleoName>> = {
+  clear: "cloud-slash",
+  clouds: "cloud",
+  rain: "cloud-showers",
+  dust: "wind",
+};
+
+/** Round icon button inside the bar; `label` is its accessible name and tooltip. */
+function barButton(
+  attrs: Record<string, string>,
+  iconName: NucleoName,
+  label: string,
+): HTMLElement {
   return h(
     "button",
-    {
-      type: "button",
-      class: "scene-menu__option",
-      "data-scene-option": group,
-      "data-value": value,
-      "aria-pressed": "false",
-    },
+    { type: "button", class: "scene-menu__item", title: label, "data-scene-item": "", ...attrs },
+    icon(iconName),
+    h("span", { class: "visually-hidden" }, label),
+  );
+}
+
+function preset(
+  group: "time" | "weather",
+  value: string,
+  iconName: NucleoName,
+  label: string,
+): HTMLElement {
+  return barButton(
+    { "data-scene-option": group, "data-value": value, "aria-pressed": "false" },
+    iconName,
     label,
   );
 }
 
 /**
- * Scene menu: a round button in the bottom-right corner that expands into a bar with the pause control and
- * time and weather overrides. Behavior lives in `initSceneMenu`; this only builds the DOM.
- * Ensures: one `button[data-scene-menu-open]`, one `[data-scene-menu-bar]` (hidden), one `button[data-scene-toggle]`
- * and one `button[data-scene-menu-close]` inside the bar; option buttons carry `data-scene-option` and `data-value`.
+ * Scene menu: a round button in the bottom-right corner. Open, it grows into a bar centered on the card's bottom
+ * edge: the close button sits in the middle, where the open button was drawn from, with pause and the time presets
+ * to its left and the weather presets to its right. Behavior and motion live in `initSceneMenu`.
+ * Ensures: one `button[data-scene-menu-open]`, one `[data-scene-menu-bar]` (hidden) holding one
+ * `button[data-scene-toggle]`, one `button[data-scene-menu-close]`, and option buttons with `data-scene-option`.
  */
 function sceneMenu(ui: UiCopy): HTMLElement {
   const m = ui.sceneMenu;
-  const group = (label: string, options: HTMLElement[]): HTMLElement =>
-    h("div", { class: "scene-menu__group", role: "group", "aria-label": label }, ...options);
+  const group = (label: string, side: "start" | "end", ...items: HTMLElement[]): HTMLElement =>
+    h(
+      "div",
+      { class: `scene-menu__group scene-menu__group--${side}`, role: "group", "aria-label": label },
+      ...items,
+    );
+  const pause = h(
+    "button",
+    {
+      type: "button",
+      class: "scene-menu__item scene-menu__pause",
+      "data-scene-item": "",
+      "data-scene-toggle": "",
+      "data-pause-label": ui.actions.pauseMotion,
+      "data-play-label": ui.actions.playMotion,
+      "aria-pressed": "false",
+    },
+    icon("media-pause", "icon scene-menu__pause-icon"),
+    icon("media-play", "icon scene-menu__play-icon"),
+    h("span", { class: "visually-hidden", "data-toggle-label": "" }, ui.actions.pauseMotion),
+  );
   return h(
     "div",
     { class: "scene-menu", "data-scene-menu": "" },
@@ -81,11 +129,12 @@ function sceneMenu(ui: UiCopy): HTMLElement {
       {
         type: "button",
         class: "scene-menu__open hero__round",
+        title: m.open,
         "data-scene-menu-open": "",
         "aria-expanded": "false",
         "aria-controls": "scene-menu-bar",
       },
-      icon("adjustments-horizontal"),
+      icon("sliders"),
       h("span", { class: "visually-hidden" }, m.open),
     ),
     h(
@@ -99,31 +148,32 @@ function sceneMenu(ui: UiCopy): HTMLElement {
         hidden: true,
       },
       h(
-        "button",
-        {
-          type: "button",
-          class: "scene-menu__pause hero__round",
-          "data-scene-toggle": "",
-          "data-pause-label": ui.actions.pauseMotion,
-          "data-play-label": ui.actions.playMotion,
-          "aria-pressed": "false",
-        },
-        h("span", { class: "hero__toggle-icon", "aria-hidden": "true" }),
-        h("span", { class: "visually-hidden", "data-toggle-label": "" }, ui.actions.pauseMotion),
+        "div",
+        { class: "scene-menu__side scene-menu__side--start" },
+        pause,
+        group(
+          m.timeGroup,
+          "start",
+          ...m.times.map((t) =>
+            preset("time", String(t.value), TIME_ICONS[t.value] ?? "sun", t.label),
+          ),
+        ),
       ),
-      group(
-        m.timeGroup,
-        m.times.map((t) => presetButton("time", String(t.value), t.label)),
-      ),
-      group(
-        m.weatherGroup,
-        m.weathers.map((w) => presetButton("weather", w.value, w.label)),
+      barButton(
+        { class: "scene-menu__item scene-menu__close", "data-scene-menu-close": "" },
+        "xmark",
+        m.close,
       ),
       h(
-        "button",
-        { type: "button", class: "scene-menu__close hero__round", "data-scene-menu-close": "" },
-        icon("x-mark"),
-        h("span", { class: "visually-hidden" }, m.close),
+        "div",
+        { class: "scene-menu__side scene-menu__side--end" },
+        group(
+          m.weatherGroup,
+          "end",
+          ...m.weathers.map((w) =>
+            preset("weather", w.value, WEATHER_ICONS[w.value] ?? "cloud", w.label),
+          ),
+        ),
       ),
     ),
   );

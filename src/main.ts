@@ -27,7 +27,10 @@ main.append(
 );
 const footer = document.createElement("footer");
 footer.className = "colophon";
-footer.textContent = ui.colophon;
+const credit = document.createElement("small");
+credit.className = "colophon__credit";
+credit.textContent = ui.terrainCredit;
+footer.append(ui.colophon, credit);
 app.append(main, footer);
 
 // Each behavior is isolated: one failure must not stop the others.

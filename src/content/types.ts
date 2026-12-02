@@ -107,6 +107,8 @@ export interface UiCopy {
   caseEyebrow: string;
   casePager: string;
   colophon: string;
+  /** Data credit for the scene terrain (license requirement, see public/scene/ATTRIBUTION.md). */
+  terrainCredit: string;
 }
 
 /** One interest category shown as a carousel tile in the bento. Items are Ethan's own (I7: none invented). */

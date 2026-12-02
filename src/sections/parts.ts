@@ -1,4 +1,5 @@
 import { h, svg } from "../lib/dom.ts";
+import { NUCLEO, type NucleoName, type NucleoNode } from "../icons/nucleo.ts";
 
 /** Section label in the reference style: "work / 03". The count is optional. */
 export function sectionLabel(text: string, count?: number, id?: string): HTMLElement {
@@ -13,49 +14,24 @@ export function sectionLabel(text: string, count?: number, id?: string): HTMLEle
   );
 }
 
-// Heroicons Micro (16px, solid) from the `heroicons` package. Vite inlines the SVG files at build time;
-// only the path data is read, and the elements are rebuilt with `svg()` so no markup is parsed (I8).
-const SOURCES = import.meta.glob<string>(
-  "../../node_modules/heroicons/16/solid/{arrow-up-right,arrow-up,envelope,document-duplicate,check,adjustments-horizontal,x-mark,chevron-right}.svg",
-  { query: "?raw", import: "default", eager: true },
-);
-
-type IconName =
-  | "arrow-up-right"
-  | "arrow-up"
-  | "envelope"
-  | "document-duplicate"
-  | "check"
-  | "adjustments-horizontal"
-  | "x-mark"
-  | "chevron-right";
-
-interface IconPath {
-  d: string;
-  rule?: string;
+// Nucleo UI icons (18px outline), generated into src/icons/nucleo.ts. Elements are rebuilt with `svg()`, so no
+// markup is parsed (I8).
+function node([tag, attrs, children]: NucleoNode): SVGElement {
+  return svg(tag, attrs, ...children.map(node));
 }
 
-function pathsOf(name: IconName): IconPath[] {
-  const source = Object.entries(SOURCES).find(([file]) => file.endsWith(`/${name}.svg`))?.[1] ?? "";
-  return [...source.matchAll(/<path([^>]*)\/>/g)].map((m) => ({
-    d: /\sd="([^"]+)"/.exec(m[1] ?? "")?.[1] ?? "",
-    rule: /fill-rule="([^"]+)"/.exec(m[1] ?? "")?.[1],
-  }));
-}
-
-/** 16px Heroicons Micro icon filled with currentColor. Decorative: hidden from assistive tech. */
-export function icon(name: IconName, cls = "icon"): SVGElement {
+/** 18px-grid Nucleo icon drawn with currentColor at 1em. Decorative: hidden from assistive tech. */
+export function icon(name: NucleoName, cls = "icon"): SVGElement {
   return svg(
     "svg",
     {
       class: cls,
-      viewBox: "0 0 16 16",
+      viewBox: "0 0 18 18",
       width: "16",
       height: "16",
-      fill: "currentColor",
       "aria-hidden": "true",
       focusable: "false",
     },
-    ...pathsOf(name).map((p) => svg("path", { d: p.d, "fill-rule": p.rule, "clip-rule": p.rule })),
+    ...NUCLEO[name].map(node),
   );
 }

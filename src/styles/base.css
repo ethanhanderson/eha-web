@@ -148,6 +148,12 @@ main > .bento {
   color: var(--fg-faint);
 }
 
+.colophon__credit {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: inherit;
+}
+
 .section {
   position: relative;
 }
@@ -305,6 +311,8 @@ html:not(.no-js) [data-reveal].is-in {
   flex: none;
   width: 1rem;
   height: 1rem;
+  /* Nucleo outline icons draw on an 18px grid; 1.5 there reads as about 1.33px at 16px. */
+  stroke-width: var(--icon-stroke, 1.5);
 }
 
 /* Copy button: the icon morphs from copy to check. */

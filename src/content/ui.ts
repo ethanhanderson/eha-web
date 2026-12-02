@@ -74,4 +74,5 @@ export const ui: UiCopy = {
   caseEyebrow: "Case study",
   casePager: "Case studies",
   colophon: "Designed and built by Ethan Anderson in Phoenix, Arizona.",
+  terrainCredit: "Terrain: USGS 3DEP, GMTED2010 and SRTM via AWS Terrain Tiles.",
 };
