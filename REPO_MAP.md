@@ -9,12 +9,12 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
 ## Branch `bento-desert` (design variant, skeleton proposed 2026-12-01)
 
 No header. Hero card (three.js desert, `src/scene/`) with the poster monogram, a time and location chip, the scene
-menu, and the name and bio under a progressive blur; a networking card; then the work section: case studies as
-full-width poster-colored chapters, a photo carousel, and skills chip cards. Sans only (Inter); icons are Nucleo. Reuses `content`, `lib`, `CaseDialog`, `renderDevice`, `initCopy`, `initClock`.
+menu, and the name and bio under a progressive blur; a networking card; then Apple-style bentos: a feature bento
+per case study (work) and a skills bento with photo highlights. Sans only (Inter); icons are Nucleo. Reuses `content`, `lib`, `CaseDialog`, `renderDevice`, `initCopy`, `initClock`.
 
 - `src/scene/` — photoreal Monument Valley: `cycle.ts` (pure clock, sun path, rare weather), `site.ts` (real lat/lon), `heightmap.ts` + `terrain*.ts` (baked AWS Terrain Tiles in `public/scene/`, built by `scripts/bake-terrain.mjs`), `atmosphere.ts` (Takram), `clouds.ts` (Takram, high tier), `plants*.ts` + `variant.ts` (per-visit seed and biome), `film.ts` (grade, halation, grain), `quality.ts` (tiers), `control.ts` (`scene:control` / `scene:state`, types in `src/lib/sceneEvents.ts`)
 - `src/scene/desert.ts` — `mountDesert(host): Cleanup` (only entry to `src/scene/`; dispatches `scene:frame`)
-- `src/sections/hero.ts` — `renderHero(profile, ui)` (monogram paths, chip, scene menu markup); `network.ts` — `renderNetwork(profile, ui)`; `bento.ts` — `renderBento(studies, interests, photos, ui)`
+- `src/sections/hero.ts` — `renderHero(profile, ui)` (monogram paths, chip, scene menu markup); `network.ts` — `renderNetwork(profile, ui)`; `work.ts` — `renderWork(studies, ui)` (uses `cases.ts` — `renderCases`); `skills.ts` — `renderSkills(groups, photos, ui)`
 - `src/interactions/sceneMenu.ts` — `initSceneMenu(root)` (Motion open/close, overrides via `controlScene`); `photos.ts` — `initPhotos(root)`
 - `src/content/interests.ts` — `interests: InterestGroup[]` (skills with `logo` or `icon`), `photoSet: PhotoSet` (`public/photos/`, from Ethan's Lightroom library)
 - `src/icons/` — generated data: `nucleo.ts` (`NUCLEO`, `NucleoName`; Nucleo UI 18px outline) and `logos.ts` (`LOGOS`, `LogoName`; simple-icons, CC0)

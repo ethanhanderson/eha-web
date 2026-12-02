@@ -1,0 +1,359 @@
+/* Work: one Apple-style feature bento per case study. Values follow Apple's product pages at their medium
+   breakpoint: 20px gap, 28px radius, copy inset 32px, run-in captions. */
+
+/* Section headline, as in Apple's "Get the highlights." */
+.headline {
+  margin-bottom: var(--space-8);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.feature {
+  --field: var(--field-cobalt);
+  --field-fg: var(--field-cobalt-fg);
+  --field-text: var(--field-cobalt-text);
+}
+
+.feature[data-accent="violet"] {
+  --field: var(--field-violet);
+  --field-fg: var(--field-violet-fg);
+  --field-text: var(--field-violet-text);
+}
+
+.feature[data-accent="cyan"] {
+  --field: var(--field-cyan);
+  --field-fg: var(--field-cyan-fg);
+  --field-text: var(--field-cyan-text);
+}
+
+.feature__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tile-gap);
+}
+
+.feature__tile {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-xl);
+}
+
+/* ---- Lead tile: the study's color field, copy top left, device bleeding off the bottom edge ---- */
+.feature__tile--lead {
+  grid-column: 1 / -1;
+}
+
+.feature__lead {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(15rem, 1fr);
+  width: 100%;
+  min-height: 32rem;
+  /* clip, not hidden: the tile must not become a scroll container for the scroll-driven entrance. */
+  overflow: clip;
+  border-radius: inherit;
+  color: var(--field-fg);
+  text-align: start;
+  background: var(--field);
+  box-shadow: var(--shadow-sm);
+  outline-offset: 3px;
+  transition: scale var(--dur-fast) var(--ease-out);
+}
+
+.feature__lead:active {
+  scale: 0.995;
+}
+
+.feature__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--tile-pad);
+}
+
+.feature__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: color-mix(in oklab, var(--field-fg) var(--field-muted), transparent);
+}
+
+.feature__status {
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--field-fg) 32%, transparent);
+}
+
+.feature__name {
+  margin-top: var(--space-1);
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.feature__summary {
+  max-width: 30ch;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  color: color-mix(in oklab, var(--field-fg) var(--field-muted), transparent);
+  text-wrap: pretty;
+}
+
+.feature__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.feature__chevron {
+  transition: translate var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .feature__lead:hover .feature__chevron {
+    translate: 3px 0;
+  }
+}
+
+/* The media row starts under the copy; the device hangs from its top and the tile's bottom edge crops it. */
+.feature__media {
+  position: relative;
+  pointer-events: none;
+}
+
+.feature__img {
+  position: absolute;
+  max-width: none;
+  filter: var(--drop-device);
+}
+
+[data-device="macbook"] .feature__img,
+[data-device="display"] .feature__img {
+  top: 0;
+  left: 50%;
+  width: 86%;
+  height: auto;
+  translate: -50% 0;
+}
+
+/* Phones stand at the right of the whole tile, beside the copy, cropped by the bottom edge. */
+[data-device="iphone"] .feature__lead {
+  grid-template-rows: auto;
+}
+
+[data-device="iphone"] .feature__media {
+  position: absolute;
+  inset: 0;
+}
+
+[data-device="iphone"] .feature__img {
+  top: 12%;
+  right: 8%;
+  width: auto;
+  height: 100%;
+}
+
+/* Beside the phone, the copy keeps to the left half of the tile. */
+[data-device="iphone"] .feature__copy {
+  max-width: 55%;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The tile, not the image, drives the timeline, so the device is in place once the tile is mostly in view. */
+    .feature__tile--lead {
+      view-timeline: --feature-lead block;
+    }
+
+    .feature__img {
+      animation: feature-rise linear both;
+      animation-timeline: --feature-lead;
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+@keyframes feature-rise {
+  from {
+    opacity: 0.4;
+    transform: translateY(12%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Shot tile: the device on a neutral stage, caption under it (Apple's caption tiles) ---- */
+.feature__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+}
+
+.feature__stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 16rem;
+  padding: var(--space-6);
+  overflow: clip;
+  border-radius: var(--radius-xl);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature__shot {
+  width: 100%;
+  height: auto;
+  filter: var(--drop-device);
+}
+
+[data-device="iphone"] .feature__stage {
+  padding-bottom: 0;
+  place-items: end center;
+}
+
+[data-device="iphone"] .feature__shot {
+  width: 62%;
+  margin-bottom: -30%;
+}
+
+[data-device="ipad"] .feature__shot {
+  width: 56%;
+}
+
+.feature__caption {
+  padding-inline: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+
+/* ---- Stack tile: the tools set large, like a spec sheet ---- */
+.feature__tile--stack {
+  padding: var(--tile-pad);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature__label {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-muted);
+}
+
+.feature__stack {
+  display: grid;
+  gap: 0.125rem;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.feature__stack li:nth-child(even) {
+  color: var(--fg-muted);
+}
+
+/* ---- Stats strip: the study's facts, large numbers in the study's color ---- */
+.feature__tile--facts {
+  grid-column: 1 / -1;
+  padding: var(--tile-pad);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.feature__fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+}
+
+.feature__fact-value {
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--field-text);
+}
+
+.feature__fact-label {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+@media (max-width: 40rem) {
+  .feature__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature__lead {
+    min-height: 30rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .feature__tile,
+  .feature__stage {
+    border-radius: var(--radius-lg);
+  }
+
+  [data-device="macbook"] .feature__img,
+  [data-device="display"] .feature__img {
+    width: 112%;
+    left: 8%;
+    translate: 0 0;
+  }
+
+  [data-device="iphone"] .feature__lead {
+    grid-template-rows: auto minmax(17rem, 1fr);
+  }
+
+  [data-device="iphone"] .feature__media {
+    position: relative;
+  }
+
+  [data-device="iphone"] .feature__img {
+    top: 0;
+    right: 50%;
+    height: 26rem;
+    translate: 50% 0;
+  }
+
+  [data-device="iphone"] .feature__copy {
+    max-width: none;
+  }
+
+  .feature__facts {
+    gap: var(--space-3);
+  }
+}

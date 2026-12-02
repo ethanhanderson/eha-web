@@ -2,6 +2,7 @@
 export const SECTION_IDS = {
   intro: "intro",
   work: "work",
+  skills: "skills",
   process: "process",
   about: "about",
   contact: "contact",

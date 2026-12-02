@@ -4,10 +4,11 @@ import type { UiCopy } from "./types.ts";
 export const ui: UiCopy = {
   nav: { work: "Work", process: "Process", about: "About", contact: "Contact" },
   headings: {
-    work: "Selected work",
+    work: "Selected work.",
     process: "How I work",
     about: "About",
     contact: "Get in touch",
+    skills: "Tools I build with.",
   },
   caseHeadings: {
     objective: "Objective",

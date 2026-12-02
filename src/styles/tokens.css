@@ -56,6 +56,13 @@
   --field-violet-fg: var(--paper);
   --field-cyan: var(--seafoam);
   --field-cyan-fg: var(--charcoal);
+  /* The same accents as text on a neutral tile (large stat numbers): 3:1 or more on white and on charcoal. */
+  --field-cobalt-text: var(--cobalt);
+  --field-violet-text: var(--violet);
+  --field-cyan-text: color-mix(in oklab, var(--seafoam) 35%, var(--charcoal));
+  /* Bento grid, from Apple's product pages at their medium breakpoint. */
+  --tile-gap: 1.25rem; /* 20px */
+  --tile-pad: 2rem; /* 32px copy inset */
   --field-muted: 86%; /* share of the field text color in secondary text: 4.6:1 or more on every field */
 
   /* Painted fallback for the desert hero while three.js loads or when WebGL is missing. */
@@ -187,5 +194,8 @@
     --drop-device: drop-shadow(0 0 0 transparent);
     --outline-image: oklch(1 0 0 / 0.1);
     --ambient-strength: 0.42;
+    --field-cobalt-text: var(--cobalt-bright);
+    --field-violet-text: var(--violet-bright);
+    --field-cyan-text: var(--seafoam);
   }
 }

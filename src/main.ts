@@ -5,7 +5,8 @@ import { interests, photoSet } from "./content/interests.ts";
 import { ui } from "./content/ui.ts";
 import { renderHero } from "./sections/hero.ts";
 import { renderNetwork } from "./sections/network.ts";
-import { renderBento } from "./sections/bento.ts";
+import { renderWork } from "./sections/work.ts";
+import { renderSkills } from "./sections/skills.ts";
 import { CaseDialog } from "./components/caseDialog.ts";
 import { mountAmbient } from "./components/ambient.ts";
 import { initClock } from "./interactions/clock.ts";
@@ -23,7 +24,8 @@ main.id = "main";
 main.append(
   renderHero(profile, ui),
   renderNetwork(profile, ui),
-  renderBento(caseStudies, interests, photoSet, ui),
+  renderWork(caseStudies, ui),
+  renderSkills(interests, photoSet, ui),
 );
 const footer = document.createElement("footer");
 footer.className = "colophon";

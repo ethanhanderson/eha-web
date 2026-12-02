@@ -79,7 +79,7 @@ export interface Profile {
 /** Fixed interface copy: nav labels, headings, and button labels (I1). */
 export interface UiCopy {
   nav: Record<"work" | "process" | "about" | "contact", string>;
-  headings: Record<"work" | "process" | "about" | "contact", string>;
+  headings: Record<"work" | "process" | "about" | "contact" | "skills", string>;
   caseHeadings: Record<
     "objective" | "process" | "results" | "stack" | "role" | "year" | "platform" | "status",
     string
