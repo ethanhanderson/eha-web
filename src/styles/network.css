@@ -1,12 +1,14 @@
-/* Contact card directly under the hero: email + copy on the left, profile links on the right. */
+/* Contact bar directly under the hero, styled as a bento tile: the same surface, 28px radius, and inset as the
+   work and skills tiles, with Apple-style pill buttons. Email + copy on the left, profile links on the right. */
 .network {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  min-height: 4.5rem;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
   border: 1px solid transparent;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--bg-raised);
   box-shadow: var(--shadow-sm);
 }
@@ -23,7 +25,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 @media (hover: hover) {
@@ -41,24 +45,25 @@
   align-items: center;
   gap: var(--space-1);
   flex: none;
-  height: 2.25rem;
+  height: 2.75rem;
   border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: var(--weight-medium);
   white-space: nowrap;
   transition: scale 150ms ease-out;
 }
 
 .network__copy {
-  padding: 0 var(--space-3) 0 0.625rem;
+  padding: 0 var(--space-4) 0 var(--space-3);
   color: var(--fg-muted);
   background: var(--bg-sunken);
 }
 
+/* Profile links are the bar's primary actions: filled accent pills, like Apple's "Buy" buttons. */
 .network__link {
-  padding: 0 0.625rem 0 var(--space-3);
-  color: var(--fg);
-  background: var(--bg-sunken);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  color: var(--field-cobalt-fg);
+  background: var(--field-cobalt); /* cobalt with paper text: 6:1 in both color schemes */
 }
 
 .network__copy:not(:disabled):active,
@@ -67,10 +72,13 @@
 }
 
 @media (hover: hover) {
-  .network__copy:hover,
-  .network__link:hover {
+  .network__copy:hover {
     color: var(--fg);
     background: color-mix(in oklab, var(--bg-sunken) 70%, var(--line-strong));
+  }
+
+  .network__link:hover {
+    background: color-mix(in oklab, var(--field-cobalt) 88%, var(--white));
   }
 }
 
@@ -94,11 +102,21 @@
     flex-direction: column;
     align-items: stretch;
     padding: var(--space-3);
+    border-radius: var(--radius-lg);
   }
 
   .network__email {
     justify-content: space-between;
     padding-left: var(--space-2);
+  }
+
+  .network__address {
+    font-size: var(--text-base);
+  }
+
+  .network__copy {
+    padding-inline: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
   }
 
   .network__links li {

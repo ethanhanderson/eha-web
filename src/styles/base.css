@@ -121,13 +121,13 @@ ol {
 main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--tile-gap);
   padding-top: var(--space-6);
 }
 
-/* Hero and contact card read as one unit; the bento starts a new group below them. */
-main > .bento {
-  margin-top: var(--space-12);
+/* The hero and the contact bar read as one unit, a tile gap apart; each section below starts a new group. */
+main > .section {
+  margin-top: calc(var(--section-gap) - var(--tile-gap));
 }
 
 /* Hold the first-screen elements until the Motion entrance starts; reveal them anyway if script never runs. */
