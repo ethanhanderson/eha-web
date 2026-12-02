@@ -49,6 +49,15 @@
   --tint-amber: color-mix(in oklab, var(--amber) 16%, var(--paper-2));
   --status-live: #2f9e6b;
 
+  /* Case study fields: the poster's solid color tiles, each with its own text color. */
+  --field-cobalt: var(--cobalt);
+  --field-cobalt-fg: var(--paper);
+  --field-violet: var(--violet);
+  --field-violet-fg: var(--paper);
+  --field-cyan: var(--seafoam);
+  --field-cyan-fg: var(--charcoal);
+  --field-muted: 72%; /* share of the field text color in secondary text */
+
   /* Painted fallback for the desert hero while three.js loads or when WebGL is missing. */
   --scene-sky: #8fc3e8;
   --scene-haze: #f3d9b1;

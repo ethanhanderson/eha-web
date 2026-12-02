@@ -1,6 +1,9 @@
 // Content types for the portfolio. Every visible string on the site comes from
 // a value of these types (I1), so copy edits never touch layout code.
 
+import type { LogoName } from "../icons/logos.ts";
+import type { NucleoName } from "../icons/nucleo.ts";
+
 /** Device that a screenshot sits in. The value picks the Apple bezel asset. */
 export type DeviceKind = "iphone" | "watch" | "ipad" | "macbook" | "display";
 
@@ -93,7 +96,9 @@ export interface UiCopy {
     | "copyEmail"
     | "copied"
     | "copyFailed"
-    | "backToTop",
+    | "backToTop"
+    | "previousPhoto"
+    | "nextPhoto",
     string
   >;
   localTime: string;
@@ -115,7 +120,29 @@ export interface UiCopy {
 export interface InterestGroup {
   id: string;
   title: string;
-  items: readonly { name: string; note?: string }[];
+  items: readonly SkillItem[];
+}
+
+/** One tool in a skills card: a chip with the brand logo (simple-icons) or, for brands without one, a Nucleo icon. */
+export interface SkillItem {
+  name: string;
+  logo?: LogoName;
+  icon?: NucleoName;
+}
+
+/** One photo in the photo carousel. Ethan's own photos (Lightroom library), exported to `public/photos/`. */
+export interface Photo {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+/** The photo carousel card: a title, a short line under it, and the photos in order. */
+export interface PhotoSet {
+  title: string;
+  lead: string;
+  photos: readonly Photo[];
 }
 
 /** One override preset in the hero scene menu. `value` is seconds since midnight or a weather name. */

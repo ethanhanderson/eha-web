@@ -9,6 +9,7 @@ export type NucleoName =
   | "copy"
   | "check"
   | "chevron-right"
+  | "chevron-left"
   | "sliders"
   | "xmark"
   | "media-pause"
@@ -23,7 +24,10 @@ export type NucleoName =
   | "wind"
   | "envelope"
   | "image"
-  | "location";
+  | "location"
+  | "camera"
+  | "sparkle"
+  | "shield-check";
 
 export const NUCLEO: Readonly<Record<NucleoName, readonly NucleoNode[]>> = {
   "arrow-up-right": [
@@ -122,6 +126,19 @@ export const NUCLEO: Readonly<Record<NucleoName, readonly NucleoNode[]>> = {
       "polyline",
       {
         points: "6.5 2.75 12.75 9 6.5 15.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "chevron-left": [
+    [
+      "polyline",
+      {
+        points: "11.5 15.25 5.25 9 11.5 2.75",
         fill: "none",
         stroke: "currentColor",
         "stroke-linecap": "round",
@@ -928,6 +945,109 @@ export const NUCLEO: Readonly<Record<NucleoName, readonly NucleoNode[]>> = {
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
         fill: "none",
+      },
+      [],
+    ],
+  ],
+  camera: [
+    [
+      "path",
+      {
+        d: "m14.25,4.25h-2.25l-.507-1.351c-.146-.39-.519-.649-.936-.649h-3.114c-.417,0-.79.259-.936.649l-.507,1.351h-2.25c-1.105,0-2,.895-2,2v6.5c0,1.105.895,2,2,2h10.5c1.105,0,2-.895,2-2v-6.5c0-1.105-.895-2-2-2Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "circle",
+      {
+        cx: "9",
+        cy: "9.5",
+        r: "2.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "circle",
+      {
+        cx: "4.25",
+        cy: "6.75",
+        r: ".75",
+        fill: "currentColor",
+        "stroke-width": "0",
+      },
+      [],
+    ],
+  ],
+  sparkle: [
+    [
+      "path",
+      {
+        d: "M6.65802 4.02597L5.39502 3.60495L4.97402 2.34195C4.83702 1.93395 4.16202 1.93395 4.02502 2.34195L3.60402 3.60495L2.34102 4.02597C2.13702 4.09397 1.99902 4.28497 1.99902 4.49997C1.99902 4.71497 2.13702 4.90597 2.34102 4.97397L3.60402 5.39499L4.02502 6.65799C4.09302 6.86199 4.28502 6.99997 4.50002 6.99997C4.71502 6.99997 4.90602 6.86199 4.97502 6.65799L5.39602 5.39499L6.65902 4.97397C6.86302 4.90597 7.00102 4.71497 7.00102 4.49997C7.00102 4.28497 6.86202 4.09397 6.65802 4.02597Z",
+        fill: "currentColor",
+        "data-stroke": "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M15.658 13.026L14.395 12.605L13.974 11.3419C13.837 10.9339 13.162 10.9339 13.025 11.3419L12.604 12.605L11.341 13.026C11.137 13.094 10.999 13.285 10.999 13.5C10.999 13.715 11.137 13.906 11.341 13.974L12.604 14.395L13.025 15.658C13.093 15.862 13.285 16 13.5 16C13.715 16 13.906 15.862 13.975 15.658L14.396 14.395L15.659 13.974C15.863 13.906 16.001 13.715 16.001 13.5C16.001 13.285 15.862 13.094 15.658 13.026Z",
+        fill: "currentColor",
+        "data-stroke": "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M6 8.75L6.671 11.329L9.25 12L6.671 12.671L6 15.25L5.329 12.671L2.75 12L5.329 11.329L6 8.75Z",
+        fill: "currentColor",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M12 2.75L12.671 5.32898L15.25 6L12.671 6.67102L12 9.25L11.329 6.67102L8.75 6L11.329 5.32898L12 2.75Z",
+        fill: "currentColor",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "shield-check": [
+    [
+      "path",
+      {
+        d: "M9.305,1.848l5.25,1.68c.414,.133,.695,.518,.695,.952v6.52c0,3.03-4.684,4.748-5.942,5.155-.203,.066-.413,.066-.616,0-1.258-.407-5.942-2.125-5.942-5.155V4.48c0-.435,.281-.82,.695-.952l5.25-1.68c.198-.063,.411-.063,.61,0Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "polyline",
+      {
+        points: "6.497 9.75 8.106 11.25 11.503 6.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
       },
       [],
     ],

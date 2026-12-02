@@ -45,6 +45,8 @@ export const ui: UiCopy = {
     copied: "Copied",
     copyFailed: "Copy failed. Select the address to copy it.",
     backToTop: "Back to top",
+    previousPhoto: "Previous photo",
+    nextPhoto: "Next photo",
   },
   localTime: "local time",
   sceneMenu: {

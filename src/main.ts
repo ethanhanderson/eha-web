@@ -1,7 +1,7 @@
 import "./styles/index.css";
 import { profile } from "./content/profile.ts";
 import { caseStudies } from "./content/caseStudies.ts";
-import { interests } from "./content/interests.ts";
+import { interests, photoSet } from "./content/interests.ts";
 import { ui } from "./content/ui.ts";
 import { renderHero } from "./sections/hero.ts";
 import { renderNetwork } from "./sections/network.ts";
@@ -11,7 +11,7 @@ import { mountAmbient } from "./components/ambient.ts";
 import { initClock } from "./interactions/clock.ts";
 import { initCopy } from "./interactions/copyEmail.ts";
 import { initEnter } from "./interactions/enter.ts";
-import { initMarquee } from "./interactions/marquee.ts";
+import { initPhotos } from "./interactions/photos.ts";
 import { initSceneMenu } from "./interactions/sceneMenu.ts";
 
 // Composition root: builds the page from content, then wires behavior. No copy lives here (I1).
@@ -23,7 +23,7 @@ main.id = "main";
 main.append(
   renderHero(profile, ui),
   renderNetwork(profile, ui),
-  renderBento(caseStudies, interests, ui),
+  renderBento(caseStudies, interests, photoSet, ui),
 );
 const footer = document.createElement("footer");
 footer.className = "colophon";
@@ -46,7 +46,7 @@ run("enter", () => initEnter(app));
 run("dialog", () => new CaseDialog(app, caseStudies, ui).bind(app));
 run("clock", () => initClock(app, profile.timeZone));
 run("copy", () => initCopy(app));
-run("marquee", () => initMarquee(app));
+run("photos", () => initPhotos(app));
 run("scene menu", () => initSceneMenu(app));
 // three.js loads in its own chunk so the text and layout paint first.
 run("scene", () => {
