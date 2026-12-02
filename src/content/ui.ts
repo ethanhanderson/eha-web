@@ -48,8 +48,10 @@ export const ui: UiCopy = {
     backToTop: "Back to top",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
-    previousSlide: "Previous screen",
-    nextSlide: "Next screen",
+    previousSlide: "Previous card",
+    nextSlide: "Next card",
+    moreAbout: "More about:",
+    nextPart: "Next",
   },
   localTime: "local time",
   sceneMenu: {
@@ -77,7 +79,7 @@ export const ui: UiCopy = {
   contactLead:
     "Building something with a team that needs work it can verify? I would like to hear about it.",
   caseEyebrow: "Case study",
-  casePager: "Case studies",
+  casePager: "Case study parts",
   colophon: "Designed and built by Ethan Anderson in Phoenix, Arizona.",
   terrainCredit: "Terrain: USGS 3DEP, GMTED2010 and SRTM via AWS Terrain Tiles.",
 };

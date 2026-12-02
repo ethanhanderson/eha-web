@@ -87,15 +87,26 @@ describe("CaseDialog", () => {
     cleanup = again.bind(document.body);
   });
 
-  it("swaps to the next study when the next button is clicked", () => {
+  it("opens a card's part and swaps to the next part from the pager", () => {
     const d = new CaseDialog(document.body, caseStudies, ui);
     cleanup = d.bind(document.body);
-    d.open(caseStudies[0]!.id);
+    const study = caseStudies[0]!;
+    const parts = study.cards.filter((c) => c.detail);
+    d.open(study.id, undefined, parts[0]!.id);
+    expect(d.openPart).toBe(parts[0]!.id);
     const next = document.querySelector<HTMLButtonElement>("[data-case-next]")!;
-    expect(next.dataset.caseNext).toBe(caseStudies[1]!.id);
+    expect(next.dataset.caseNext).toBe(parts[1]!.id);
     next.click();
-    expect(d.openId).toBe(caseStudies[1]!.id);
-    expect(document.querySelector(".case__title")!.textContent).toBe(caseStudies[1]!.name);
+    expect(d.openId).toBe(study.id);
+    expect(d.openPart).toBe(parts[1]!.id);
+    expect(document.querySelector(".case__title")!.textContent).toBe(parts[1]!.detail!.heading);
     expect(document.querySelectorAll("dialog").length).toBe(1);
+  });
+
+  it("throws on an unknown part before any change", () => {
+    const d = new CaseDialog(document.body, caseStudies, ui);
+    cleanup = d.bind(document.body);
+    expect(() => d.open(caseStudies[0]!.id, undefined, "nope")).toThrow();
+    expect(d.openId).toBeNull();
   });
 });

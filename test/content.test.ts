@@ -25,4 +25,16 @@ describe("caseStudies content", () => {
       expect(s.results.length).toBeGreaterThan(0);
     }
   });
+  it("has gallery cards with unique, URL-safe ids, valid shots, and at least one detail", () => {
+    for (const s of caseStudies) {
+      const ids = s.cards.map((c) => c.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(id).toMatch(/^[a-z0-9-]+$/);
+      for (const c of s.cards) {
+        if (c.visual.kind === "shot") expect(s.shots[c.visual.shot]).toBeDefined();
+        if (c.detail?.shot !== undefined) expect(s.shots[c.detail.shot]).toBeDefined();
+      }
+      expect(s.cards.some((c) => c.detail)).toBe(true);
+    }
+  });
 });

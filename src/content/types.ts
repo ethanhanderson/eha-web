@@ -59,6 +59,46 @@ export interface CaseStudy {
   shots: readonly DeviceShot[];
   /** Brand accent token name for the card stage, for example "cobalt". */
   accent: AccentToken;
+  /** Section headline over the study's gallery, Apple style ("Four apps. One sign-in."). Facts only (I7). */
+  headline: string;
+  /** The gallery cards, in order. Each card id is unique within the study and URL-safe. */
+  cards: readonly CaseCard[];
+}
+
+/** One gallery card: a designed visual, a run-in caption under it, and optional detail behind a plus button. */
+export interface CaseCard {
+  id: string;
+  /** Bold run-in lead of the caption ("Plan every Sunday."). */
+  title: string;
+  /** Rest of the caption, from the worksheet (I7). */
+  text: string;
+  /** Width class; every card has the same height. */
+  size: "wide" | "medium" | "narrow";
+  visual: CardVisual;
+  /** What the plus button opens. Omitted when the card has nothing more to say. */
+  detail?: CardDetail;
+}
+
+/** What a card draws: a framed screenshot, a designed list (like Apple's in-card UI), or the stack as pills. */
+export type CardVisual =
+  | { kind: "shot"; shot: number }
+  | { kind: "list"; heading: string; rows: readonly ListRow[] }
+  | { kind: "stack" };
+
+export interface ListRow {
+  name: string;
+  note?: string;
+  icon: NucleoName;
+}
+
+/** Detail dialog for one card: a heading and one part of the study (objective, process, or results). */
+export interface CardDetail {
+  heading: string;
+  part: "objective" | "process" | "results";
+  /** Index into `shots` for an image at the top of the dialog. */
+  shot?: number;
+  /** Show the study's facts and links at the end (used with results). */
+  facts?: boolean;
 }
 
 /** Names of accent colors defined in `src/styles/tokens.css`. */
@@ -100,7 +140,9 @@ export interface UiCopy {
     | "previousPhoto"
     | "nextPhoto"
     | "previousSlide"
-    | "nextSlide",
+    | "nextSlide"
+    | "moreAbout"
+    | "nextPart",
     string
   >;
   localTime: string;

@@ -11,34 +11,64 @@
   text-wrap: balance;
 }
 
-/* ---- One study: a title block, then a gallery of equal cards ---- */
+/* ---- One study: eyebrow, headline, and lead, then a gallery of cards ---- */
 .studies {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-20);
+  gap: var(--space-24);
 }
 
 .study {
   --tint: var(--tint-cobalt);
+  --field: var(--field-cobalt);
+  --field-text: var(--field-cobalt-text);
 }
 
 .study[data-accent="violet"] {
   --tint: var(--tint-violet);
+  --field: var(--field-violet);
+  --field-text: var(--field-violet-text);
 }
 
 .study[data-accent="cyan"] {
   --tint: var(--tint-cyan);
+  --field: var(--field-cyan-text);
+  --field-text: var(--field-cyan-text);
+  --field-on: var(--field-cyan-on);
 }
 
 .study__head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
 }
 
 .study__eyebrow {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.study__headline {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.study__lead {
+  max-width: 34ch;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+.study__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -54,64 +84,27 @@
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.study__name {
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-  font-weight: var(--weight-semibold);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.study__summary {
-  max-width: 36ch;
-  font-size: var(--text-md);
-  font-weight: var(--weight-medium);
-  line-height: 1.35;
-  color: var(--fg-muted);
-  text-wrap: pretty;
-}
-
-.study__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.125rem;
-  margin-top: var(--space-1);
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  color: var(--accent);
-}
-
-.study__chevron {
-  transition: translate var(--dur-base) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .study__cta:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .study__cta:hover .study__chevron {
-    translate: 3px 0;
-  }
-}
-
-/* ---- Gallery: equal cards in a track that bleeds to the window's right edge, as on Apple's pages ---- */
+/* ---- Gallery: cards of one height and mixed widths, in a track that bleeds to the window's right edge ---- */
 .gallery {
   --bleed: calc(50vw - 50%);
+  --card-h: 26rem;
 }
 
 .gallery__track {
   display: flex;
   gap: var(--tile-gap);
-  /* Start aligned with the column and run to the window edge; at the end, the last card stops a gutter short of it. */
   margin-right: calc(-1 * var(--bleed));
   padding-right: var(--gutter);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   outline-offset: 4px;
+}
+
+/* initGalleries turns snapping off while its eased scroll runs, so the two never fight. */
+.gallery__track[data-animating] {
+  scroll-snap-type: none;
 }
 
 .gallery__track::-webkit-scrollbar {
@@ -119,61 +112,41 @@
 }
 
 .gallery__item {
-  flex: 0 0 min(30rem, 86%);
+  flex: 0 0 auto;
+  width: min(36rem, 88%);
   scroll-snap-align: start;
+}
+
+.gallery__item[data-size="medium"] {
+  width: min(28rem, 80%);
+}
+
+.gallery__item[data-size="narrow"] {
+  width: min(21rem, 72%);
 }
 
 .gallery__figure {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
-/* Every card has the same size; the device sits inside it, anchored by its kind. */
-.gallery__card {
+.card {
   position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 5 / 4;
+  height: var(--card-h);
   overflow: clip;
   border-radius: var(--radius-xl);
   background: var(--tint);
   box-shadow: var(--shadow-sm);
 }
 
-.gallery__img {
-  filter: var(--drop-device);
-}
-
-[data-device="macbook"] .gallery__img,
-[data-device="display"] .gallery__img {
-  width: 86%;
-  height: auto;
-}
-
-/* Tall devices rise from the bottom edge and are cropped by it. */
-[data-device="iphone"].gallery__card,
-[data-device="ipad"].gallery__card {
-  place-items: start center;
-  padding-top: 8%;
-}
-
-[data-device="iphone"] .gallery__img {
-  width: 44%;
-  height: auto;
-}
-
-[data-device="ipad"] .gallery__img {
-  width: 58%;
-  height: auto;
-}
-
 .gallery__caption {
-  max-width: 34ch;
-  padding-inline: var(--space-1);
-  font-size: var(--text-base);
-  line-height: 1.45;
+  max-width: 36ch;
+  padding-inline: var(--space-4);
+  font-size: var(--text-md);
+  line-height: 1.4;
   color: var(--fg-muted);
+  text-wrap: pretty;
 }
 
 .gallery__caption strong {
@@ -181,49 +154,174 @@
   color: var(--fg);
 }
 
-/* ---- Numbers card ---- */
-.gallery__card--facts {
-  place-items: stretch;
-  padding: var(--tile-pad);
-  background: var(--bg-raised);
+/* ---- Visual: a framed screen, cropped by the card's edges ---- */
+.card__shot {
+  position: absolute;
+  inset: 0;
 }
 
-.gallery__facts {
+.card__img {
+  position: absolute;
+  max-width: none;
+  filter: var(--drop-device);
+}
+
+/* Laptops and displays sit low and large; the bottom edge crops them. */
+[data-device="macbook"] .card__img,
+[data-device="display"] .card__img {
+  top: 14%;
+  left: 7%;
+  width: 112%;
+  height: auto;
+}
+
+/* Phones stand centered and rise past the bottom edge. */
+[data-device="iphone"] .card__img {
+  top: 10%;
+  left: 50%;
+  width: auto;
+  height: 108%;
+  translate: -50% 0;
+}
+
+/* ---- Visual: an in-card panel, after Apple's app UI in its feature cards ---- */
+.card[data-visual="list"] {
   display: grid;
-  align-content: center;
-  gap: var(--space-5);
+  place-items: center;
+  padding: var(--space-6);
 }
 
-.gallery__fact {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-1);
+.card-list {
+  width: min(100%, 19rem);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-md);
 }
 
-.gallery__fact-value {
-  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3rem);
+.card-list__heading {
+  padding: 0 var(--space-1) var(--space-3);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--field-text, var(--fg));
 }
 
-.study {
-  --field-text: var(--field-cobalt-text);
+.card-list__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-1);
 }
 
-.study[data-accent="violet"] {
-  --field-text: var(--field-violet-text);
+.card-list__row + .card-list__row {
+  border-top: 1px solid var(--line);
 }
 
-.study[data-accent="cyan"] {
-  --field-text: var(--field-cyan-text);
+/* Row icons as small app icons in the study's color. */
+.card-list__icon {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 22.5%;
+  color: var(--field-on, var(--white));
+  background: var(--field);
 }
 
-.gallery__fact-label {
+.card-list__icon .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.card-list__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card-list__name {
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.card-list__note {
+  font-size: var(--text-xs);
+  line-height: 1.3;
   color: var(--fg-muted);
+}
+
+.card-list__check {
+  color: var(--status-live);
+}
+
+.card-list__check .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ---- Visual: the stack as centered app-icon pills ---- */
+.card[data-visual="stack"] {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+
+.card-stack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 24rem;
+}
+
+.card-stack .pill--small {
+  padding: 0.25rem var(--space-4) 0.25rem 0.25rem;
+  font-size: var(--text-base);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-stack .pill--small .app-icon--pill {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+/* ---- Plus button in the card's bottom-right corner, as on Apple's cards ---- */
+.card__more {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  color: var(--white);
+  background: color-mix(in oklab, var(--charcoal) 88%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--white) 14%, transparent);
+  transition:
+    scale var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.card__more .icon {
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card__more:hover {
+    background-color: var(--charcoal);
+  }
+
+  .card__more:hover .icon {
+    rotate: 90deg;
+  }
+}
+
+.card__more:active {
+  scale: 0.92;
 }
 
 /* ---- Controls: round previous and next buttons under the track, at the right ---- */
@@ -231,7 +329,7 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
 }
 
 .gallery__button {
@@ -267,7 +365,21 @@
     gap: var(--space-16);
   }
 
-  .gallery__card {
+  .gallery {
+    --card-h: 22rem;
+  }
+
+  .card {
     border-radius: var(--radius-lg);
+  }
+
+  .gallery__item,
+  .gallery__item[data-size="medium"],
+  .gallery__item[data-size="narrow"] {
+    width: 86%;
+  }
+
+  .gallery__caption {
+    padding-inline: var(--space-2);
   }
 }

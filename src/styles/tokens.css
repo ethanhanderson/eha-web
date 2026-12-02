@@ -60,6 +60,8 @@
   --field-cobalt-text: var(--cobalt);
   --field-violet-text: var(--violet);
   --field-cyan-text: color-mix(in oklab, var(--seafoam) 35%, var(--charcoal));
+  /* Glyph color on a small field-colored square (list icons); the dark-mode seafoam needs dark glyphs. */
+  --field-cyan-on: var(--white);
   /* Bento grid, from Apple's product pages at their medium breakpoint. */
   --tile-gap: 1.25rem; /* 20px */
   --tile-pad: 2rem; /* 32px copy inset */
@@ -197,5 +199,6 @@
     --field-cobalt-text: var(--cobalt-bright);
     --field-violet-text: var(--violet-bright);
     --field-cyan-text: var(--seafoam);
+    --field-cyan-on: var(--charcoal);
   }
 }

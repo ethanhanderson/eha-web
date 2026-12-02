@@ -1,15 +1,18 @@
-import type { CaseStudy, UiCopy } from "../content/types.ts";
+import type { CaseCard, CaseStudy, UiCopy } from "../content/types.ts";
 import { h, svg } from "../lib/dom.ts";
 import { prefersReducedMotion } from "../lib/motion.ts";
 import { lockScroll } from "../lib/scrollLock.ts";
 import { renderDevice } from "./deviceFrame.ts";
 
 /** Dialog lifecycle. `closing` lasts for the exit transition only. */
-export type DialogState = { kind: "closed" } | { kind: "open"; id: string } | { kind: "closing" };
+export type DialogState =
+  | { kind: "closed" }
+  | { kind: "open"; id: string; part: string }
+  | { kind: "closing" };
 
 /** Upper bound for the exit wait, in ms, so a stuck animation never traps the dialog. */
 const EXIT_FALLBACK_MS = 400;
-const HASH_RE = /^#work\/([a-z0-9-]+)$/;
+const HASH_RE = /^#work\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/;
 
 /** The one live instance (I5). Cleared by the cleanup that `bind` returns. */
 let live: CaseDialog | null = null;
@@ -18,27 +21,28 @@ function claim(instance: CaseDialog): void {
 }
 
 /**
- * Owns the single native <dialog> that shows a case study (I5).
+ * Owns the single native <dialog> that shows one part of a case study (I5): the detail behind a gallery card's
+ * plus button, in Apple's modal style.
  * Only this class calls showModal()/close() on it. Only one instance may exist (constructor throws on a second).
- * History: an open from the UI pushes one entry `#work/<id>`; a UI close calls history.back() when this class
+ * History: an open from the UI pushes one entry `#work/<id>/<part>`; a UI close calls history.back() when this class
  * pushed that entry, else history.replaceState to remove the hash. Hash-driven opens/closes touch no history.
  */
 export class CaseDialog {
   readonly #studies: ReadonlyMap<string, CaseStudy>;
-  readonly #order: readonly CaseStudy[];
   readonly #ui: UiCopy;
   readonly #dialog: HTMLDialogElement;
   readonly #body: HTMLElement;
   readonly #eyebrow: HTMLElement;
   #state: DialogState = { kind: "closed" };
-  /** Id of the study last shown. Kept while closing so focus can return to its card. */
+  /** Study and part last shown. Kept while closing so focus can return to that card's plus button. */
   #shownId: string | null = null;
+  #shownPart: string | null = null;
   #unlock: (() => void) | null = null;
   #pushed = false;
   /** True after this class called history.back(); the next popstate is its echo. */
   #awaitingBack = false;
   #trigger: HTMLElement | null = null;
-  #triggerId: string | null = null;
+  #triggerKey: string | null = null;
   #root: HTMLElement | null = null;
   #bound = false;
   #downOnBackdrop = false;
@@ -57,7 +61,6 @@ export class CaseDialog {
     const map = new Map(studies.map((s) => [s.id, s] as const));
     if (map.size !== studies.length) throw new Error("CaseDialog: study ids must be unique");
     this.#studies = map;
-    this.#order = studies;
     this.#ui = ui;
     const parts = buildShell(ui, studies[0]?.accent);
     this.#dialog = parts.dialog;
@@ -68,15 +71,16 @@ export class CaseDialog {
   }
 
   /**
-   * Opens the study with `id`.
-   * Requires: `id` is a known study id; otherwise throws before any change.
+   * Opens one part of the study with `id`: the card `part`, or the study's first card with detail.
+   * Requires: `id` is a known study id and `part`, when given, is one of its cards with detail; otherwise throws
+   * before any change.
    * Ensures: renders the body, sets `.case-dialog__body` scrollTop to 0, then shows it modal.
    * From closed: locks page scroll once (one lock handle). From open: swaps content, no second lock, no new history entry.
    * From closing: cancels the exit and shows the new study.
-   * Focus return target = `trigger`, else the `[data-case-id=id]` button in the bound root, else <main>.
+   * Focus return target = `trigger`, else that card's plus button in the bound root, else <main>.
    */
-  open(id: string, trigger?: HTMLElement): void {
-    this.#present(id, trigger, true);
+  open(id: string, trigger?: HTMLElement, part?: string): void {
+    this.#present(id, part, trigger, true);
   }
 
   /**
@@ -88,14 +92,19 @@ export class CaseDialog {
     this.#dismiss(true);
   }
 
-  /** Ensures: the id currently shown, or null when closed or closing. */
+  /** Ensures: the study id currently shown, or null when closed or closing. */
   get openId(): string | null {
     return this.#state.kind === "open" ? this.#state.id : null;
   }
 
+  /** Ensures: the card id currently shown, or null when closed or closing. */
+  get openPart(): string | null {
+    return this.#state.kind === "open" ? this.#state.part : null;
+  }
+
   /**
-   * Wires: clicks on `button[data-case-id]` inside `root`; the hash on load and `popstate`
-   * (`#work/<known id>` opens; any other hash closes if open; unknown ids are ignored, never thrown);
+   * Wires: clicks on `button[data-case-id]` (with `data-case-part`) inside `root`; the hash on load and `popstate`
+   * (`#work/<known id>[/<part>]` opens; any other hash closes if open; unknown ids are ignored, never thrown);
    * the dialog's `cancel` event (Esc: preventDefault, then close()); backdrop click (pointerdown and click both on the
    * dialog element itself). Requires: not already bound.
    * Ensures: returns a cleanup that removes every listener, closes an open dialog, and releases the scroll lock.
@@ -120,32 +129,46 @@ export class CaseDialog {
 
   // ---- state transitions -------------------------------------------------
 
-  #require(id: string): CaseStudy {
+  #require(id: string, part: string | undefined): { study: CaseStudy; card: CaseCard } {
     const study = this.#studies.get(id);
     if (!study) throw new Error(`CaseDialog: unknown case study "${id}"`);
-    return study;
+    const card = study.cards.find((c) => c.detail && (part === undefined || c.id === part));
+    if (!card) throw new Error(`CaseDialog: unknown part "${part ?? ""}" of "${id}"`);
+    return { study, card };
   }
 
-  /** Shows `id`. `fromUi` is true for clicks and API calls, false for hash-driven opens (no history change). */
-  #present(id: string, trigger: HTMLElement | undefined, fromUi: boolean): void {
-    const study = this.#require(id);
+  #knows(id: string, part: string | undefined): boolean {
+    const study = this.#studies.get(id);
+    return !!study?.cards.some((c) => c.detail && (part === undefined || c.id === part));
+  }
+
+  /** Shows one part. `fromUi` is true for clicks and API calls, false for hash-driven opens (no history change). */
+  #present(
+    id: string,
+    part: string | undefined,
+    trigger: HTMLElement | undefined,
+    fromUi: boolean,
+  ): void {
+    const { study, card } = this.#require(id, part);
+    const key = `${id}/${card.id}`;
     const prev = this.#state;
-    if (prev.kind === "open" && prev.id === id) return;
+    if (prev.kind === "open" && prev.id === id && prev.part === card.id) return;
     if (prev.kind === "closing") this.#cancelExit();
     if (prev.kind === "open") {
-      if (fromUi) replaceHash(id);
+      if (fromUi) replaceHash(key);
     } else {
-      this.#acquire(id, trigger, fromUi, prev.kind === "closed");
+      this.#acquire(key, trigger, fromUi, prev.kind === "closed");
     }
-    this.#state = { kind: "open", id };
+    this.#state = { kind: "open", id, part: card.id };
     this.#shownId = id;
-    this.#render(study);
+    this.#shownPart = card.id;
+    this.#render(study, card);
     this.#reveal();
   }
 
   /** Takes the scroll lock (once), records the focus-return trigger, and pushes the history entry. */
   #acquire(
-    id: string,
+    key: string,
     trigger: HTMLElement | undefined,
     fromUi: boolean,
     fromClosed: boolean,
@@ -153,24 +176,24 @@ export class CaseDialog {
     this.#unlock ??= lockScroll();
     if (trigger) {
       this.#trigger = trigger;
-      this.#triggerId = id;
+      this.#triggerKey = key;
     } else if (fromClosed) {
       this.#trigger = null;
-      this.#triggerId = null;
+      this.#triggerKey = null;
     }
-    if (fromUi && fromClosed && currentHash() !== `#work/${id}`) {
-      pushHash(id);
+    if (fromUi && fromClosed && currentHash() !== `#work/${key}`) {
+      pushHash(key);
       this.#pushed = true;
     }
   }
 
-  #render(study: CaseStudy): void {
-    const index = this.#order.indexOf(study);
-    const next = this.#order[(index + 1) % this.#order.length];
+  #render(study: CaseStudy, card: CaseCard): void {
+    const parts = study.cards.filter((c) => c.detail);
+    const next = parts[(parts.indexOf(card) + 1) % parts.length];
     this.#dialog.setAttribute("data-accent", study.accent);
-    this.#eyebrow.textContent = eyebrowText(this.#ui.caseEyebrow, index, this.#order.length);
+    this.#eyebrow.textContent = study.name;
     this.#body.replaceChildren(
-      renderCaseBody(study, this.#ui, next && next.id !== study.id ? next : undefined),
+      renderPartBody(study, card, this.#ui, next && next.id !== card.id ? next : undefined),
     );
     this.#body.scrollTop = 0;
   }
@@ -249,13 +272,19 @@ export class CaseDialog {
     this.#unlock = null;
     this.#restoreFocus();
     this.#trigger = null;
-    this.#triggerId = null;
+    this.#triggerKey = null;
   }
 
   #focusTarget(): HTMLElement | null {
     const id = this.#shownId;
-    if (this.#trigger?.isConnected && this.#triggerId === id) return this.#trigger;
-    const card = id ? this.#root?.querySelector<HTMLElement>(`button[data-case-id="${id}"]`) : null;
+    const part = this.#shownPart;
+    if (this.#trigger?.isConnected && this.#triggerKey === `${id}/${part}`) return this.#trigger;
+    const card =
+      id && part
+        ? this.#root?.querySelector<HTMLElement>(
+            `button[data-case-id="${id}"][data-case-part="${part}"]`,
+          )
+        : null;
     return card ?? document.querySelector<HTMLElement>("main");
   }
 
@@ -279,7 +308,9 @@ export class CaseDialog {
     if (!(e.target instanceof Element)) return;
     const card = e.target.closest<HTMLElement>("button[data-case-id]");
     const id = card?.dataset.caseId;
-    if (card && id && this.#root?.contains(card) && this.#studies.has(id)) this.open(id, card);
+    const part = card?.dataset.casePart;
+    if (card && id && this.#root?.contains(card) && this.#knows(id, part))
+      this.open(id, card, part);
   }
 
   #onDialogClick(e: Event): void {
@@ -294,9 +325,10 @@ export class CaseDialog {
       this.close();
       return;
     }
-    const nextId = target.closest<HTMLElement>("[data-case-next]")?.dataset.caseNext;
-    if (nextId && this.#studies.has(nextId) && this.#state.kind === "open")
-      this.#present(nextId, undefined, true);
+    const nextPart = target.closest<HTMLElement>("[data-case-next]")?.dataset.caseNext;
+    const state = this.#state;
+    if (nextPart && state.kind === "open" && this.#knows(state.id, nextPart))
+      this.#present(state.id, nextPart, undefined, true);
   }
 
   #syncFromHash(): void {
@@ -304,7 +336,7 @@ export class CaseDialog {
       // The echo of our own history.back(). If a study was reopened meanwhile, keep it open.
       this.#awaitingBack = false;
       if (this.#state.kind === "open") {
-        pushHash(this.#state.id);
+        pushHash(`${this.#state.id}/${this.#state.part}`);
         this.#pushed = true;
         return;
       }
@@ -315,7 +347,8 @@ export class CaseDialog {
       return;
     }
     const id = match[1]!;
-    if (this.#studies.has(id)) this.#present(id, undefined, false);
+    const part = match[2];
+    if (this.#knows(id, part)) this.#present(id, part, undefined, false);
   }
 
   #dispose(): void {
@@ -377,11 +410,6 @@ function closeIcon(): SVGElement {
   );
 }
 
-function eyebrowText(label: string, index: number, total: number): string {
-  const pad = (n: number): string => String(n).padStart(2, "0");
-  return `${label} ${pad(index + 1)} / ${pad(total)}`;
-}
-
 /** happy-dom and old browsers may lack the native dialog API. Fall back to the `open` attribute. */
 function nativeShow(dialog: HTMLDialogElement): void {
   if (typeof dialog.showModal === "function") dialog.showModal();
@@ -417,54 +445,42 @@ function removeHash(): void {
 
 // ---- body rendering -----------------------------------------------------
 
-/** Renders the dialog body for one study. Pure: no listeners, no global state. Headings come from `ui` (I1). */
-export function renderCaseBody(study: CaseStudy, ui: UiCopy, next?: CaseStudy): DocumentFragment {
+/**
+ * Renders one part of a study in Apple's modal style: a large heading, an optional framed screen, the part's text
+ * (process as numbered steps), and, for results, the facts and links. A pager leads to the study's next part.
+ * Pure: no listeners, no global state. Headings come from content (I1).
+ */
+export function renderPartBody(
+  study: CaseStudy,
+  card: CaseCard,
+  ui: UiCopy,
+  next?: CaseCard,
+): DocumentFragment {
+  const detail = card.detail!;
+  const shot = detail.shot === undefined ? undefined : study.shots[detail.shot];
   const fragment = document.createDocumentFragment();
   fragment.append(
     h(
       "article",
       { class: "case" },
-      renderHead(study),
-      renderStage(study),
-      renderMeta(study, ui),
-      renderFacts(study),
-      renderSection(ui.caseHeadings.objective, [h("p", {}, study.objective)]),
-      renderSection(ui.caseHeadings.process, [renderSteps(study.process)]),
-      renderSection(
-        ui.caseHeadings.results,
-        study.results.map((text) => h("p", {}, text)),
-      ),
-      renderLinks(study),
+      h("h2", { id: "case-dialog-title", class: "case__title" }, detail.heading),
+      shot ? h("div", { class: "case__stage" }, renderDevice(shot, { caption: true })) : null,
+      detail.part === "process"
+        ? renderSteps(study.process)
+        : h(
+            "div",
+            { class: "case__prose" },
+            ...(detail.part === "objective" ? [study.objective] : study.results).map((text) =>
+              h("p", {}, text),
+            ),
+          ),
+      detail.facts ? renderMeta(study, ui) : null,
+      detail.facts ? renderFacts(study) : null,
+      detail.facts ? renderLinks(study) : null,
     ),
   );
   if (next) fragment.append(renderPager(next, ui));
   return fragment;
-}
-
-function renderHead(study: CaseStudy): HTMLElement {
-  const status = study.status.toLowerCase().replace(/\s+/g, "-");
-  return h(
-    "header",
-    { class: "case__head" },
-    h(
-      "p",
-      { class: "case__kicker" },
-      h("span", { class: "case__status", "data-status": status }, study.status),
-      h("span", { class: "case__year" }, study.year),
-    ),
-    h("h2", { id: "case-dialog-title", class: "case__title" }, study.name),
-    h("p", { class: "case__lede" }, study.title),
-  );
-}
-
-function renderStage(study: CaseStudy): HTMLElement {
-  return h(
-    "div",
-    { class: "case__stage", "data-accent": study.accent, "data-count": String(study.shots.length) },
-    ...study.shots.map((shot, index) =>
-      renderDevice(shot, { caption: true, priority: index === 0 }),
-    ),
-  );
 }
 
 function metaItem(term: string, value: string): HTMLElement {
@@ -473,7 +489,6 @@ function metaItem(term: string, value: string): HTMLElement {
 
 function renderMeta(study: CaseStudy, ui: UiCopy): HTMLElement {
   const heads = ui.caseHeadings;
-  // Year and status already sit in the kicker; the stack reads as one line, not chips.
   return h(
     "dl",
     { class: "case__meta" },
@@ -499,15 +514,6 @@ function renderFacts(study: CaseStudy): HTMLElement | null {
   );
 }
 
-function renderSection(heading: string, content: Node[]): HTMLElement {
-  return h(
-    "section",
-    { class: "case__section" },
-    h("h3", { class: "case__h" }, heading),
-    ...content,
-  );
-}
-
 function renderSteps(steps: readonly string[]): HTMLElement {
   return h(
     "ol",
@@ -516,11 +522,7 @@ function renderSteps(steps: readonly string[]): HTMLElement {
       h(
         "li",
         { class: "case__step" },
-        h(
-          "span",
-          { class: "case__step-n", "aria-hidden": "true" },
-          String(index + 1).padStart(2, "0"),
-        ),
+        h("span", { class: "case__step-n", "aria-hidden": "true" }, String(index + 1)),
         h("p", {}, text),
       ),
     ),
@@ -543,15 +545,15 @@ function renderLinks(study: CaseStudy): HTMLElement | null {
   );
 }
 
-function renderPager(next: CaseStudy, ui: UiCopy): HTMLElement {
+function renderPager(next: CaseCard, ui: UiCopy): HTMLElement {
   return h(
     "nav",
     { class: "case__pager", "aria-label": ui.casePager },
     h(
       "button",
       { type: "button", class: "case__next", "data-case-next": next.id },
-      h("span", { class: "case__next-label" }, ui.actions.next),
-      h("span", { class: "case__next-name" }, next.name),
+      h("span", { class: "case__next-label" }, ui.actions.nextPart),
+      h("span", { class: "case__next-name" }, next.detail!.heading),
     ),
   );
 }

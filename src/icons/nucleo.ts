@@ -27,7 +27,25 @@ export type NucleoName =
   | "location"
   | "camera"
   | "sparkle"
-  | "shield-check";
+  | "shield-check"
+  | "plus"
+  | "music-note"
+  | "calendar-check"
+  | "chat-bubble"
+  | "user-group"
+  | "folder"
+  | "layers"
+  | "presentation-screen"
+  | "refresh"
+  | "tv"
+  | "database"
+  | "stopwatch"
+  | "mobile"
+  | "watch"
+  | "code"
+  | "circle-check"
+  | "caret-maximize-diagonal"
+  | "caret-minimize-diagonal";
 
 export const NUCLEO: Readonly<Record<NucleoName, readonly NucleoNode[]>> = {
   "arrow-up-right": [
@@ -1044,6 +1062,678 @@ export const NUCLEO: Readonly<Record<NucleoName, readonly NucleoNode[]>> = {
       "polyline",
       {
         points: "6.497 9.75 8.106 11.25 11.503 6.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  plus: [
+    [
+      "line",
+      {
+        x1: "9",
+        y1: "3.25",
+        x2: "9",
+        y2: "14.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "line",
+      {
+        x1: "3.25",
+        y1: "9",
+        x2: "14.75",
+        y2: "9",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "music-note": [
+    [
+      "line",
+      {
+        x1: "8.75",
+        y1: "6.25",
+        x2: "8.75",
+        y2: "13.5",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "circle",
+      {
+        cx: "6",
+        cy: "13.5",
+        r: "2.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M9.615,2.382l3.5-.477c.6-.082,1.135,.385,1.135,.991v1.731c0,.5-.369,.923-.865,.991l-4.635,.632V3.373c0-.5,.369-.923,.865-.991Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "calendar-check": [
+    [
+      "path",
+      {
+        d: "m5.75,3.25V1.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "m12.25,3.25V1.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "m2.25,6.75h13.5",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "m15.75,8.0625v-2.8125c0-1.104-.895-2-2-2H4.25c-1.105,0-2,.896-2,2v8.5c0,1.104.895,2,2,2h3.7496",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "m14,10c-2.2061,0-4,1.7944-4,4s1.7939,4,4,4,4-1.7944,4-4-1.7939-4-4-4Zm2.3076,3.252l-2.25,2.5c-.1377.1528-.332.2422-.5381.2476-.0068.0005-.0127.0005-.0195.0005-.1982,0-.3896-.0786-.5303-.2197l-1.25-1.25c-.293-.293-.293-.7676,0-1.0605s.7676-.293,1.0605,0l.6914.6909,1.7207-1.9126c.2783-.3066.751-.332,1.0596-.0557.3076.2773.333.7514.0557,1.0595Z",
+        fill: "currentColor",
+        "stroke-width": "0",
+      },
+      [],
+    ],
+  ],
+  "chat-bubble": [
+    [
+      "path",
+      {
+        d: "M13.75,2.75H4.25c-1.105,0-2,.895-2,2v11.5l3.75-3h7.75c1.105,0,2-.895,2-2V4.75c0-1.105-.895-2-2-2Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "user-group": [
+    [
+      "circle",
+      {
+        cx: "9",
+        cy: "4.25",
+        r: "1.5",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M12.323,11.499l-.852-2.413c-.282-.8-1.036-1.335-1.885-1.334-.381,0-.793,0-1.174,0-.848,0-1.602,.535-1.884,1.334l-.851,2.413c-.096,.272,.057,.568,.334,.647l1.239,.354,.195,3.309c.031,.529,.469,.941,.998,.941h1.114c.529,0,.967-.413,.998-.941l.195-3.309,1.239-.354c.277-.079,.43-.375,.334-.647Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "circle",
+      {
+        cx: "13.75",
+        cy: "2.75",
+        r: "1.5",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M13.193,15.25h1.114c.529,0,.967-.413,.998-.941l.195-3.309,1.239-.354c.277-.079,.43-.375,.334-.647l-.852-2.413c-.282-.8-1.036-1.335-1.885-1.334-.381,0-.793,0-1.174,0",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "circle",
+      {
+        cx: "4.25",
+        cy: "2.75",
+        r: "1.5",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M4.807,15.25h-1.114c-.529,0-.967-.413-.998-.941l-.195-3.309-1.239-.354c-.277-.079-.43-.375-.334-.647l.852-2.413c.282-.8,1.036-1.335,1.885-1.334,.381,0,.793,0,1.174,0",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  folder: [
+    [
+      "path",
+      {
+        d: "M2.25,8.75V4.75c0-1.105,.895-2,2-2h1.951c.607,0,1.18,.275,1.56,.748l.603,.752h5.386c1.105,0,2,.895,2,2v2.844",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M4.25,6.75H13.75c1.105,0,2,.895,2,2v4.5c0,1.105-.895,2-2,2H4.25c-1.105,0-2-.895-2-2v-4.5c0-1.105,.895-2,2-2Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  layers: [
+    [
+      "path",
+      {
+        d: "M2.58,6.149L8.385,1.949c.367-.266,.864-.266,1.231,0l5.805,4.2c.579,.419,.579,1.282,0,1.701l-5.805,4.2c-.367,.266-.864,.266-1.231,0L2.58,7.851c-.579-.419-.579-1.282,0-1.701Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M15.746,10.533c.217,.439,.109,1.003-.326,1.317l-5.805,4.2c-.184,.133-.4,.199-.615,.199-.216,0-.432-.066-.615-.199L2.58,11.851c-.434-.314-.543-.878-.326-1.317",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "presentation-screen": [
+    [
+      "line",
+      {
+        x1: "5.75",
+        y1: "16.25",
+        x2: "6.75",
+        y2: "13.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "line",
+      {
+        x1: "12.25",
+        y1: "16.25",
+        x2: "11.25",
+        y2: "13.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "rect",
+      {
+        x: "1.75",
+        y: "2.75",
+        width: "14.5",
+        height: "10.5",
+        rx: "2",
+        ry: "2",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "line",
+      {
+        x1: "9",
+        y1: "2.75",
+        x2: "9",
+        y2: "1.5",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  refresh: [
+    [
+      "path",
+      {
+        d: "M5.25 9.5L3 7.25L0.75 9.5",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M13.495 13.345C12.3587 14.5226 10.7641 15.25 9 15.25C5.548 15.25 2.75 12.45 2.75 9C2.75 8.4 2.834 7.83003 2.99 7.28003",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M12.75 8.5L15 10.75L17.25 8.5",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M4.50629 4.65564C5.64249 3.48544 7.23658 2.75 8.99998 2.75C12.452 2.75 15.25 5.55 15.25 9C15.25 9.58 15.171 10.14 15.024 10.67",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+  ],
+  tv: [
+    [
+      "rect",
+      {
+        x: "1.75",
+        y: "2.75",
+        width: "14.5",
+        height: "9.5",
+        rx: "2",
+        ry: "2",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M13.25,15.5c-.924-.337-2.4-.75-4.25-.75s-3.326,.413-4.25,.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  database: [
+    [
+      "ellipse",
+      {
+        cx: "9",
+        cy: "4.25",
+        rx: "6.25",
+        ry: "2.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M2.75,4.25V13.75c0,1.243,2.798,2.25,6.25,2.25s6.25-1.007,6.25-2.25V4.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M2.75,9c0,1.243,2.798,2.25,6.25,2.25s6.25-1.007,6.25-2.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  stopwatch: [
+    [
+      "line",
+      {
+        x1: "6.75",
+        y1: "1.25",
+        x2: "11.25",
+        y2: "1.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "line",
+      {
+        x1: "9",
+        y1: "1.25",
+        x2: "9",
+        y2: "3.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "circle",
+      {
+        cx: "9",
+        cy: "10",
+        r: "6.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "line",
+      {
+        x1: "6.702",
+        y1: "7.702",
+        x2: "9",
+        y2: "10",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "line",
+      {
+        x1: "14.25",
+        y1: "2.75",
+        x2: "16.25",
+        y2: "4.75",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  mobile: [
+    [
+      "path",
+      {
+        d: "M10.5 2H7.5V2.75H10.5V2Z",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M12.25 1.75H5.75C4.6454 1.75 3.75 2.6454 3.75 3.75V14.25C3.75 15.3546 4.6454 16.25 5.75 16.25H12.25C13.3546 16.25 14.25 15.3546 14.25 14.25V3.75C14.25 2.6454 13.3546 1.75 12.25 1.75Z",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+  ],
+  watch: [
+    [
+      "path",
+      {
+        d: "M6 4.75L6.36099 2.586C6.44099 2.104 6.859 1.75 7.347 1.75H10.653C11.142 1.75 11.559 2.103 11.639 2.586L12 4.75",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M6 13.25L6.36099 15.414C6.44099 15.896 6.859 16.25 7.347 16.25H10.653C11.142 16.25 11.559 15.897 11.639 15.414L12 13.25",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M9 7V9L11 10.25",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M11.75 4.75H6.25C5.145 4.75 4.25 5.645 4.25 6.75V11.25C4.25 12.355 5.145 13.25 6.25 13.25H11.75C12.855 13.25 13.75 12.355 13.75 11.25V6.75C13.75 5.645 12.855 4.75 11.75 4.75Z",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        fill: "none",
+      },
+      [],
+    ],
+  ],
+  code: [
+    [
+      "polyline",
+      {
+        points: "6.5 13.75 1.75 9 6.5 4.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "polyline",
+      {
+        points: "11.5 13.75 16.25 9 11.5 4.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "circle-check": [
+    [
+      "circle",
+      {
+        cx: "9",
+        cy: "9",
+        r: "7.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "polyline",
+      {
+        points: "5.75 9.25 8 11.75 12.25 6.25",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "caret-maximize-diagonal": [
+    [
+      "path",
+      {
+        d: "M8.646,14.25H4c-.138,0-.25-.112-.25-.25v-4.646c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M9.354,3.75h4.646c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177l-4.646-4.646c-.157-.157-.046-.427,.177-.427Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+  ],
+  "caret-minimize-diagonal": [
+    [
+      "path",
+      {
+        d: "M15.146,7.75h-4.646c-.138,0-.25-.112-.25-.25V2.854c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      },
+      [],
+    ],
+    [
+      "path",
+      {
+        d: "M2.854,10.25H7.5c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177L2.677,10.677c-.157-.157-.046-.427,.177-.427Z",
         fill: "none",
         stroke: "currentColor",
         "stroke-linecap": "round",

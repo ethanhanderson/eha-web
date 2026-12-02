@@ -26,7 +26,7 @@ Enforced by: `scripts/verify.sh`
 
 ## I5 — One modal case dialog
 
-One `CaseDialog` instance and one `<dialog>` exist. Only `CaseDialog` calls `showModal`/`close`. While open, page scroll is locked (one lock handle) and only `.case-dialog__body` scrolls; Esc, backdrop, the close button, and the Back button all close it the same way; on close, focus returns to the card for that study and the hash is removed without a scroll jump.
+One `CaseDialog` instance and one `<dialog>` exist. Only `CaseDialog` calls `showModal`/`close`. While open, page scroll is locked (one lock handle) and only `.case-dialog__body` scrolls; Esc, backdrop, the close button, and the Back button all close it the same way; on close, focus returns to the plus button of the card whose part was shown, and the hash (`#work/<study>/<part>`) is removed without a scroll jump.
 Participants: `CaseDialog.open`, `CaseDialog.close`, `CaseDialog.bind`, `lockScroll`
 Enforced by: `scripts/verify.sh` (no showModal/close elsewhere); `test/caseDialog.test.ts`; manual browser check of hash, Esc, focus, scroll lock (CAVEATS C8)
 
