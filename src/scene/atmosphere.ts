@@ -77,7 +77,8 @@ export class Atmosphere {
   private stars: Points | null = null;
   private readonly starsMaterial = new StarsMaterial({
     background: true,
-    pointSize: 1.6,
+    // Large enough for the round falloff in twinkle.ts to read as a soft spot, not a single pixel.
+    pointSize: 2.6,
     // Film at night sees more stars than the eye at dusk: brighter than the catalog's naked-eye scale.
     intensity: 9,
   });

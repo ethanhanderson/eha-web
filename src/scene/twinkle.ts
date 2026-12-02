@@ -32,7 +32,7 @@ const APPLY = /* glsl */ `
   }
 `;
 
-/** Adds twinkling to `material`. Returns the uniforms to drive: real seconds, and 0..1 strength (0 = still). */
+/** Adds twinkling and round star shapes to `material`. Returns the uniforms to drive: real seconds, and 0..1 strength (0 = still). */
 export function addTwinkle(material: StarsMaterial): {
   time: Uniform<number>;
   amount: Uniform<number>;
@@ -44,6 +44,15 @@ export function addTwinkle(material: StarsMaterial): {
   material.vertexShader = material.vertexShader
     .replace("void main() {", `${DECLARATIONS}\nvoid main() {`)
     .replace("gl_PointSize = pointSize;", `${APPLY}\n  gl_PointSize = pointSize;`);
+  // GL points rasterize as squares. Shape each one as a soft round spot (a near-Gaussian like a star on film),
+  // discarding the corners; the peak gain keeps the total light about the same as the old square.
+  material.fragmentShader = material.fragmentShader.replace(
+    "radiance += transmittance * vColor;",
+    `vec2 twUv = gl_PointCoord * 2.0 - 1.0;
+  float twR2 = dot(twUv, twUv);
+  if (twR2 > 1.0) discard;
+  radiance += transmittance * vColor * exp(-twR2 * 3.5) * 2.6;`,
+  );
   material.needsUpdate = true;
   return { time, amount };
 }
