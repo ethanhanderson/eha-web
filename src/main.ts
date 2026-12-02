@@ -13,6 +13,7 @@ import { initClock } from "./interactions/clock.ts";
 import { initCopy } from "./interactions/copyEmail.ts";
 import { initEnter } from "./interactions/enter.ts";
 import { initPhotos } from "./interactions/photos.ts";
+import { initGalleries } from "./interactions/gallery.ts";
 import { initSceneMenu } from "./interactions/sceneMenu.ts";
 
 // Composition root: builds the page from content, then wires behavior. No copy lives here (I1).
@@ -49,6 +50,7 @@ run("dialog", () => new CaseDialog(app, caseStudies, ui).bind(app));
 run("clock", () => initClock(app, profile.timeZone));
 run("copy", () => initCopy(app));
 run("photos", () => initPhotos(app));
+run("galleries", () => initGalleries(app));
 run("scene menu", () => initSceneMenu(app));
 // three.js loads in its own chunk so the text and layout paint first.
 run("scene", () => {

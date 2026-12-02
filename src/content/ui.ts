@@ -48,6 +48,8 @@ export const ui: UiCopy = {
     backToTop: "Back to top",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
+    previousSlide: "Previous screen",
+    nextSlide: "Next screen",
   },
   localTime: "local time",
   sceneMenu: {

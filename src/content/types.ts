@@ -98,7 +98,9 @@ export interface UiCopy {
     | "copyFailed"
     | "backToTop"
     | "previousPhoto"
-    | "nextPhoto",
+    | "nextPhoto"
+    | "previousSlide"
+    | "nextSlide",
     string
   >;
   localTime: string;
