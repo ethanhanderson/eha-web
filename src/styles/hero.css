@@ -273,6 +273,11 @@
     color var(--dur-fast) var(--ease-out);
 }
 
+/* The scene hides the pause button under reduced motion; `display: grid` above must not override that. */
+.scene-menu__item[hidden] {
+  display: none;
+}
+
 .scene-menu__item:active .icon {
   scale: 0.88;
 }

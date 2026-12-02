@@ -29,7 +29,8 @@
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
   min-height: 36rem;
-  overflow: hidden;
+  /* clip, not hidden: the card must not become a scroll container for the scroll-driven entrance. */
+  overflow: clip;
   border-radius: var(--radius-xl);
   color: var(--field-fg);
   text-align: center;
@@ -168,10 +169,15 @@
 /* Scroll-driven entrance where supported: the device lifts into place as the card enters the viewport. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* The card, not the image, drives the timeline, so the device is in place once the card is mostly in view. */
+    .case-card {
+      view-timeline: --case-card block;
+    }
+
     .case-card__img {
       animation: case-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
+      animation-timeline: --case-card;
+      animation-range: entry 0% entry 80%;
     }
   }
 }

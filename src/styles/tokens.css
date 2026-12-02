@@ -56,7 +56,7 @@
   --field-violet-fg: var(--paper);
   --field-cyan: var(--seafoam);
   --field-cyan-fg: var(--charcoal);
-  --field-muted: 72%; /* share of the field text color in secondary text */
+  --field-muted: 86%; /* share of the field text color in secondary text: 4.6:1 or more on every field */
 
   /* Painted fallback for the desert hero while three.js loads or when WebGL is missing. */
   --scene-sky: #8fc3e8;
