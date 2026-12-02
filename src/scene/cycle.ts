@@ -1,6 +1,7 @@
-// Pure time-of-day and weather timeline for the desert hero. No three.js here, so it is unit-testable.
-// The day follows the visitor's local clock at TIME_SCALE x real time; weather is mostly clear, with rare
-// seeded events (cloud shadows, a distant rain shaft, a dust haze) that fade in and out slowly.
+// Pure clock, exposure and weather timeline for the desert hero. No three.js here, so it is unit-testable.
+// The day follows the visitor's local wall clock at TIME_SCALE x real time, replayed at the scene's real place
+// (Monument Valley), so the sun and moon there come from astronomy for that instant. Weather is mostly clear,
+// with rare seeded events (clouds, a distant rain shaft, a dust haze) that fade in and out slowly.
 
 export type Weather = "clear" | "clouds" | "rain" | "dust";
 
@@ -10,57 +11,30 @@ export interface WeatherSample {
   amount: number;
 }
 
-export interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
-}
-
-/**
- * Everything the renderer needs for one moment. Colors are sRGB hex numbers (0xRRGGBB).
- * World axes: -z looks west (toward the sunset), +x is north, +y is up.
- */
-export interface SkyState {
-  /** 0..1 through one day; 0 = midnight, 0.5 = noon. */
-  dayPhase: number;
-  /** Sun elevation in radians; negative below the horizon. */
-  sunElevation: number;
-  /** Unit vector toward the sun. */
-  sunDir: Vec3;
-  /** Unit vector toward the moon (roughly opposite the sun, like a full moon). */
-  moonDir: Vec3;
-  /** Color of direct sunlight or moonlight. */
-  sunColor: number;
-  /** Strength of the key light (sun by day, moon by night), already reduced by weather. */
-  light: number;
-  /** 0..1 how bright the sky fill is (1 at noon). */
-  ambient: number;
-  /** Color of the distant haze at the horizon; fog uses it so far terrain melts into the sky. */
-  horizon: number;
-  /** 0..1 how far the haze reaches (aerial perspective strength); weather raises it. */
-  haze: number;
-  /** 0..1 star visibility. */
-  stars: number;
-  weather: Weather;
-  /** 0..1 strength of `weather`. */
-  weatherAmount: number;
+/** What a weather reading does to the picture. Every field is 0 when clear. */
+export interface WeatherLook {
+  /** Volumetric cloud coverage (high tier) and the strength of drifting cloud shadows (all tiers). */
+  coverage: number;
+  /** 0..1 strength of the distant rain shaft. */
+  rain: number;
+  /** 0..1 strength of the dust haze. */
+  dust: number;
+  /** 0..1 share of direct sunlight that the weather takes away on average. */
+  dim: number;
 }
 
 /** Seconds in one scene day (a real day; the clock runs TIME_SCALE times faster than real time). */
 export const DAY_SECONDS = 86_400;
 /** The scene clock runs this many times faster than real time: a full day takes 2.4 hours. */
 export const TIME_SCALE = 10;
+/** The scene's place keeps Mountain Standard Time (UTC-7), so local noon is close to solar noon. */
+export const SITE_UTC_OFFSET_HOURS = -7;
 /** Real seconds per weather roll. Each roll may start a rare event. */
 export const WEATHER_SECONDS = 90;
 /** Chance that one roll starts an event. */
 export const EVENT_CHANCE = 0.12;
 /** Real seconds an event takes to fade in, and again to fade out. */
 export const WEATHER_FADE = 15;
-
-/** Latitude of the scene (southern Arizona), used for the sun's path. */
-const LATITUDE = (32.5 * Math.PI) / 180;
-/** Solar declination: a late-spring sun, high at noon and setting a little north of west. */
-const DECLINATION = (12 * Math.PI) / 180;
 
 const EVENT_KINDS: readonly Exclude<Weather, "clear">[] = ["clouds", "clouds", "rain", "dust"];
 
@@ -75,155 +49,66 @@ function smooth(v: number): number {
   return x * x * (3 - 2 * x);
 }
 
-function mix(a: number, b: number, k: number): number {
-  return a + (b - a) * k;
-}
-
-/** Mixes two 0xRRGGBB colors channel by channel. */
-export function mixHex(a: number, b: number, k: number): number {
-  const r = Math.round(mix((a >> 16) & 255, (b >> 16) & 255, k));
-  const g = Math.round(mix((a >> 8) & 255, (b >> 8) & 255, k));
-  const bl = Math.round(mix(a & 255, b & 255, k));
-  return (r << 16) | (g << 8) | bl;
-}
-
 /** Seconds since local midnight for a date, the scene's starting time of day. */
 export function timeOfDay(date: Date): number {
   return date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
 }
 
-/** Writes the sun direction for an hour angle (0 at solar noon, positive in the afternoon). */
-function writeSun(hourAngle: number, out: Vec3): void {
-  const cd = Math.cos(DECLINATION);
-  const east = -cd * Math.sin(hourAngle);
-  const north =
-    Math.sin(DECLINATION) * Math.cos(LATITUDE) - cd * Math.cos(hourAngle) * Math.sin(LATITUDE);
-  const up =
-    Math.sin(LATITUDE) * Math.sin(DECLINATION) + Math.cos(LATITUDE) * cd * Math.cos(hourAngle);
-  // World axes: +x north, +y up, +z east (the camera looks west, along -z).
-  out.x = north;
-  out.y = up;
-  out.z = east;
+/**
+ * The real instant at the scene's place when its wall clock shows `secondsOfDay` on the visitor's calendar day.
+ * A visitor in Tokyo at 15:00 sees Monument Valley at 15:00 (its own afternoon), not Arizona's current time.
+ * Requires: secondsOfDay finite; it may exceed DAY_SECONDS (the date rolls over) or be negative.
+ * Ensures: deterministic; one more second of `secondsOfDay` is one more second of the result.
+ */
+export function siteInstant(visit: Date, secondsOfDay: number): Date {
+  const midnightUtc = Date.UTC(visit.getFullYear(), visit.getMonth(), visit.getDate());
+  return new Date(midnightUtc + (secondsOfDay - SITE_UTC_OFFSET_HOURS * 3600) * 1000);
 }
 
-interface Key {
-  /** Sun elevation in degrees. */
-  at: number;
-  sun: number;
-  light: number;
-  ambient: number;
-  horizon: number;
-  stars: number;
-}
-
-// Light keyed by sun elevation, not by clock time, so dawn and dusk match the sun wherever it is.
-const KEYS: readonly Key[] = [
-  { at: -18, sun: 0x9fb4e0, light: 0.1, ambient: 0.05, horizon: 0x1b2438, stars: 1 },
-  { at: -8, sun: 0x9fb4e0, light: 0.08, ambient: 0.1, horizon: 0x3a3f5c, stars: 0.75 },
-  { at: -2, sun: 0xff8a50, light: 0.05, ambient: 0.22, horizon: 0xb4787a, stars: 0.15 },
-  { at: 3, sun: 0xff9a52, light: 0.55, ambient: 0.5, horizon: 0xe8a47a, stars: 0 },
-  { at: 12, sun: 0xffc690, light: 0.85, ambient: 0.65, horizon: 0xe9c8a8, stars: 0 },
-  { at: 30, sun: 0xfff0dc, light: 1, ambient: 0.9, horizon: 0xd8dde0, stars: 0 },
-  { at: 90, sun: 0xfff6ea, light: 1, ambient: 1, horizon: 0xd2dce4, stars: 0 },
+// Exposure keyed by sun altitude (degrees), as a photographer would meter: full sun, golden hour, the blue
+// hour, then a pushed night stock. Values are linear multipliers on the atmosphere's radiance units.
+const EXPOSURE_KEYS: readonly (readonly [number, number])[] = [
+  [-18, 600],
+  [-10, 300],
+  [-5, 60],
+  [0, 16],
+  [6, 8],
+  [20, 5],
+  [90, 4.5],
 ];
 
-function keyIndex(deg: number): number {
+/**
+ * Camera exposure for a sun altitude in degrees.
+ * Ensures: continuous; never rises as the sun climbs; constant below -18° and above 90°.
+ */
+export function exposureFor(sunAltitudeDeg: number): number {
+  const deg = Math.min(90, Math.max(-18, sunAltitudeDeg));
   let i = 0;
-  while (i < KEYS.length - 2 && deg >= KEYS[i + 1].at) i++;
-  return i;
-}
-
-function writeLight(sunDeg: number, out: SkyState): void {
-  const deg = Math.min(90, Math.max(-18, sunDeg));
-  const i = keyIndex(deg);
-  const a = KEYS[i];
-  const b = KEYS[i + 1];
-  const k = smooth((deg - a.at) / (b.at - a.at));
-  out.sunColor = mixHex(a.sun, b.sun, k);
-  out.light = mix(a.light, b.light, k);
-  out.ambient = mix(a.ambient, b.ambient, k);
-  out.horizon = mixHex(a.horizon, b.horizon, k);
-  out.stars = mix(a.stars, b.stars, k);
-  out.haze = 0.35;
-}
-
-interface WeatherLook {
-  light: number;
-  stars: number;
-  haze: number;
-  /** Horizon tint by day; at night the tint fades so the haze stays dark. */
-  tint: number;
-  tintAmount: number;
+  while (i < EXPOSURE_KEYS.length - 2 && deg >= EXPOSURE_KEYS[i + 1][0]) i++;
+  const [a0, e0] = EXPOSURE_KEYS[i];
+  const [a1, e1] = EXPOSURE_KEYS[i + 1];
+  // Interpolate in log space: exposure is a ratio, so equal steps read as equal stops.
+  const k = smooth((deg - a0) / (a1 - a0));
+  return Math.exp(Math.log(e0) + (Math.log(e1) - Math.log(e0)) * k);
 }
 
 const LOOKS: Record<Weather, WeatherLook> = {
-  clear: { light: 1, stars: 1, haze: 0, tint: 0xffffff, tintAmount: 0 },
-  clouds: { light: 0.8, stars: 0.6, haze: 0.05, tint: 0xc9ccd0, tintAmount: 0.2 },
-  rain: { light: 0.55, stars: 0.2, haze: 0.2, tint: 0x8e959c, tintAmount: 0.45 },
-  dust: { light: 0.55, stars: 0.2, haze: 0.55, tint: 0xc89868, tintAmount: 0.6 },
+  clear: { coverage: 0, rain: 0, dust: 0, dim: 0 },
+  clouds: { coverage: 0.35, rain: 0, dust: 0, dim: 0.25 },
+  rain: { coverage: 0.55, rain: 1, dust: 0, dim: 0.5 },
+  dust: { coverage: 0, rain: 0, dust: 1, dim: 0.45 },
 };
 
-function writeWeather(sample: WeatherSample, out: SkyState): void {
+/** What `sample` does to the picture, scaled by its strength. Ensures: all fields in 0..1; all 0 when clear. */
+export function weatherLook(sample: WeatherSample): WeatherLook {
   const look = LOOKS[sample.weather];
   const k = clamp01(sample.amount);
-  out.weather = sample.weather;
-  out.weatherAmount = k;
-  out.light *= mix(1, look.light, k);
-  out.stars *= mix(1, look.stars, k);
-  out.haze = Math.min(1, out.haze + look.haze * k);
-  // Darken the tint toward night so a dust haze at midnight is not lit up.
-  const tint = mixHex(look.tint, 0x101418, out.stars);
-  out.horizon = mixHex(out.horizon, tint, look.tintAmount * k);
-}
-
-/**
- * Same as `skyAt`, but writes into `out`, so the render loop does not allocate a new object each frame.
- * Requires: secondsOfDay finite (any value; it wraps); weather.amount in 0..1.
- */
-export function skyInto(secondsOfDay: number, weather: WeatherSample, out: SkyState): SkyState {
-  const phase = (((secondsOfDay / DAY_SECONDS) % 1) + 1) % 1;
-  out.dayPhase = phase;
-  writeSun((phase - 0.5) * 2 * Math.PI, out.sunDir);
-  // A full moon sits roughly opposite the sun; tilt it a little so it is not exactly mirrored.
-  out.moonDir.x = -out.sunDir.x * 0.9 + 0.1;
-  out.moonDir.y = -out.sunDir.y;
-  out.moonDir.z = -out.sunDir.z;
-  const len = Math.hypot(out.moonDir.x, out.moonDir.y, out.moonDir.z);
-  out.moonDir.x /= len;
-  out.moonDir.y /= len;
-  out.moonDir.z /= len;
-  out.sunElevation = Math.asin(Math.max(-1, Math.min(1, out.sunDir.y)));
-  writeLight((out.sunElevation * 180) / Math.PI, out);
-  writeWeather(weather, out);
-  return out;
-}
-
-/** A fresh SkyState; `skyInto` fills it. */
-export function emptySky(): SkyState {
   return {
-    dayPhase: 0,
-    sunElevation: 0,
-    sunDir: { x: 0, y: 1, z: 0 },
-    moonDir: { x: 0, y: -1, z: 0 },
-    sunColor: 0,
-    light: 0,
-    ambient: 0,
-    horizon: 0,
-    haze: 0,
-    stars: 0,
-    weather: "clear",
-    weatherAmount: 0,
+    coverage: look.coverage * k,
+    rain: look.rain * k,
+    dust: look.dust * k,
+    dim: look.dim * k,
   };
-}
-
-/**
- * Maps a time of day and a weather reading to the sky state.
- * Requires: secondsOfDay finite (wraps at DAY_SECONDS).
- * Ensures: deterministic; dayPhase = (secondsOfDay / DAY_SECONDS) mod 1; the sun is up at noon and down at
- * midnight; colors are continuous in time (light is keyed by sun elevation with smooth blends).
- */
-export function skyAt(secondsOfDay: number, weather: WeatherSample = CLEAR): SkyState {
-  return skyInto(secondsOfDay, weather, emptySky());
 }
 
 /** Deterministic 0..1 hash of a session seed and a slot index (no Math.random, so it is testable). */

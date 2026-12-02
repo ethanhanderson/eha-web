@@ -1,0 +1,57 @@
+{
+  "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+  "center": {
+    "lat": 36.972,
+    "lon": -110.088
+  },
+  "levels": [
+    {
+      "name": "detail",
+      "url": "terrain-detail.png",
+      "west": -1700,
+      "east": 2700,
+      "south": 300,
+      "north": 2800,
+      "cols": 880,
+      "rows": 500,
+      "base": 1526,
+      "step": 0.1
+    },
+    {
+      "name": "near",
+      "url": "terrain-near.png",
+      "west": -4500,
+      "east": 7500,
+      "south": -7500,
+      "north": 8500,
+      "cols": 768,
+      "rows": 1024,
+      "base": 1473,
+      "step": 0.1
+    },
+    {
+      "name": "mid",
+      "url": "terrain-mid.png",
+      "west": -21000,
+      "east": 27000,
+      "south": -12000,
+      "north": 36000,
+      "cols": 512,
+      "rows": 512,
+      "base": 1110,
+      "step": 0.5
+    },
+    {
+      "name": "far",
+      "url": "terrain-far.png",
+      "west": -100000,
+      "east": 140000,
+      "south": -50000,
+      "north": 190000,
+      "cols": 384,
+      "rows": 384,
+      "base": 870,
+      "step": 2
+    }
+  ]
+}

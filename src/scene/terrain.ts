@@ -1,377 +1,274 @@
-// The desert basin seen from a high ridge: a wide valley floor with a dry wash, eroded mesas in the middle
-// distance and a ridged mountain range at the horizon. Heights and colors are procedural (no textures);
-// the grid is shaped like the camera's view, so detail sits where the eye looks.
+// Real-elevation terrain of Monument Valley, built from the baked heightmaps (see heightmap.ts).
+// Nested levels (detail ~5 m around the buttes, near ~15.6 m, mid ~94 m, far ~625 m per sample) become one mesh each; a coarser level
+// leaves a hole where the finer one sits. The camera never moves, so only cells inside a generous view wedge
+// get triangles. Far ground drops with the Earth's curvature, so the horizon sits where it really is.
 import {
+  Box3,
   BufferAttribute,
   BufferGeometry,
-  Color,
-  CylinderGeometry,
+  DataTexture,
+  Frustum,
   Group,
-  InstancedMesh,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Matrix4,
   Mesh,
-  MeshStandardMaterial,
-  Object3D,
-  OctahedronGeometry,
-  type WebGLProgramParametersWithUniforms,
+  type MeshLambertMaterial,
+  type PerspectiveCamera,
+  RGBAFormat,
+  UnsignedByteType,
+  Vector3,
 } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { mixHex } from "./cycle.ts";
-import { type Frame, type Part, seeded, smoothstep } from "./frame.ts";
+import type { Heightmap } from "./heightmap.ts";
+import { curvatureDrop } from "./site.ts";
+import { type TerrainUniforms, terrainMaterial, terrainUniforms } from "./terrainMaterial.ts";
 
-/** Near and far edge of the terrain (z, meters). The camera stands near z = 900 and looks toward -z. */
-const Z_NEAR = 700;
-const Z_FAR = -6200;
+/** Cells per side of one culling block. */
+const BLOCK = 16;
+/** Levels with a finer sample spacing than this (m) follow the tier's grid step. */
+const FINE_CELL = 20;
 
-// --- noise -----------------------------------------------------------------------------------------
-
-function hash2(x: number, y: number): number {
-  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+function sampler(map: Heightmap): (c: number, r: number) => number {
+  const { cols, rows } = map.level;
+  const h = map.heights;
+  return (c, r) =>
+    h[Math.min(rows - 1, Math.max(0, r)) * cols + Math.min(cols - 1, Math.max(0, c))];
 }
 
-function valueNoise(x: number, y: number): number {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const xf = x - xi;
-  const yf = y - yi;
-  const u = xf * xf * (3 - 2 * xf);
-  const v = yf * yf * (3 - 2 * yf);
-  const a = hash2(xi, yi);
-  const b = hash2(xi + 1, yi);
-  const c = hash2(xi, yi + 1);
-  const d = hash2(xi + 1, yi + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+/** Sobel gradient (dh/dx, dh/dz) at a sample; a little smoothing hides height quantization on gentle slopes. */
+function gradient(
+  at: (c: number, r: number) => number,
+  c: number,
+  r: number,
+  cx: number,
+  cz: number,
+): [number, number] {
+  const east = at(c + 1, r - 1) + 2 * at(c + 1, r) + at(c + 1, r + 1);
+  const west = at(c - 1, r - 1) + 2 * at(c - 1, r) + at(c - 1, r + 1);
+  // Rows run north to south, which is +z in world space.
+  const south = at(c - 1, r + 1) + 2 * at(c, r + 1) + at(c + 1, r + 1);
+  const north = at(c - 1, r - 1) + 2 * at(c, r - 1) + at(c + 1, r - 1);
+  return [(east - west) / (8 * cx), (south - north) / (8 * cz)];
 }
 
-function fbm(x: number, y: number, octaves: number): number {
-  let sum = 0;
-  let amp = 0.5;
-  let f = 1;
-  for (let i = 0; i < octaves; i++) {
-    sum += amp * valueNoise(x * f, y * f);
-    f *= 2.03;
-    amp *= 0.5;
-  }
-  return sum;
-}
-
-/** Ridged noise: sharp crests and soft valleys, the shape of eroded desert ranges. */
-function ridged(x: number, y: number, octaves: number): number {
-  let sum = 0;
-  let amp = 0.55;
-  let f = 1;
-  let weight = 1;
-  for (let i = 0; i < octaves; i++) {
-    const r = 1 - Math.abs(valueNoise(x * f, y * f) * 2 - 1);
-    const s = r * r * weight;
-    sum += s * amp;
-    weight = Math.min(1, s * 1.6);
-    f *= 2.1;
-    amp *= 0.5;
-  }
-  return sum;
-}
-
-// --- landforms ----------------------------------------------------------------------------------------
-
-interface MesaSpot {
-  x: number;
-  z: number;
-  r: number;
-  h: number;
-}
-
-// Mesas and buttes in the middle distance, placed so their silhouettes overlap the mountains a little.
-const MESAS: readonly MesaSpot[] = [
-  { x: -1150, z: -2500, r: 330, h: 115 },
-  { x: -330, z: -3350, r: 240, h: 165 },
-  { x: 700, z: -2750, r: 380, h: 95 },
-  { x: 150, z: -2250, r: 70, h: 125 },
-  { x: 1650, z: -3600, r: 300, h: 150 },
-  { x: -2200, z: -3900, r: 480, h: 135 },
-  { x: -620, z: -2150, r: 45, h: 80 },
-];
-
-/** Center line of the dry wash, winding toward the camera. */
-function washX(z: number): number {
-  return 180 * Math.sin(z / 620) + 90 * Math.sin(z / 230 + 1.3) - 120;
-}
-
-function washDepth(x: number, z: number): number {
-  const d = (x - washX(z)) / 18;
-  // The wash drains the near basin only; it fades out before the mesas.
-  return 3 * Math.exp(-d * d) * smoothstep(-2000, -1400, z);
-}
-
-function mesaDistance(spot: MesaSpot, x: number, z: number): number {
-  return Math.hypot(x - spot.x, (z - spot.z) * 1.4);
-}
-
-/** Mesa height at a point: a talus apron, then a near-vertical wall up to a flat cap with a ragged edge. */
-function oneMesa(spot: MesaSpot, x: number, z: number): number {
-  const d = mesaDistance(spot, x, z);
-  if (d > spot.r * 2) return 0;
-  const ragged = (fbm(x * 0.006, z * 0.006, 3) - 0.5) * spot.r * 0.55;
-  const top = smoothstep(spot.r + 45, spot.r - 25, d + ragged);
-  // A lower bench around the cap, as on real stepped buttes, and a talus apron below it.
-  const bench = smoothstep(spot.r * 1.35 + 40, spot.r * 1.35 - 20, d + ragged * 1.3) * 0.55;
-  const apron = smoothstep(spot.r * 1.9, spot.r * 1.2, d) * 0.18;
-  return spot.h * Math.max(apron, bench, top);
-}
-
-function mesaHeight(x: number, z: number): number {
-  let h = 0;
-  for (const spot of MESAS) h = Math.max(h, oneMesa(spot, x, z));
-  return h;
-}
-
-function mountainHeight(x: number, z: number): number {
-  const far = smoothstep(-3800, -5200, z);
-  const side = smoothstep(2400, 3800, Math.abs(x)) * smoothstep(-500, -3000, z);
-  const range = Math.max(far, side * 0.6);
-  if (range <= 0) return 0;
-  // Warp the domain so ridges wander instead of repeating; the broad term sets uneven peak heights.
-  const wx = x + (fbm(x * 0.0004, z * 0.0004, 2) - 0.5) * 1800;
-  const wz = z + (fbm(x * 0.0004 + 9, z * 0.0004, 2) - 0.5) * 1800;
-  const broad = 0.35 + 0.9 * fbm(x * 0.00025 + 2, z * 0.00025, 2);
-  return range * broad * (80 + 520 * ridged(wx * 0.0006 + 7.3, wz * 0.0006, 6));
-}
-
-/** Terrain height (m) at a ground point. */
-export function heightAt(x: number, z: number): number {
-  const floor = (fbm(x * 0.0025, z * 0.0025, 4) - 0.5) * 14 + (-z / 6000) * 40;
-  return floor + mesaHeight(x, z) + mountainHeight(x, z) - washDepth(x, z);
-}
-
-// --- geometry -------------------------------------------------------------------------------------------
-
-/** Half width of the grid at depth z: it widens with distance like the camera's view (plus a margin). */
-function halfWidth(z: number): number {
-  return 700 + (Z_NEAR - z) * 0.55;
-}
-
-const SAND = 0xc9a27a;
-const SAND_LIGHT = 0xdcbf98;
-const PAVEMENT = 0x9c7b5c;
-const WASH = 0xe6d2b0;
-const CLIFF = 0x8e4e34;
-const RANGE = 0x7d5f52;
-const STRATA = [0xa85d3c, 0xc98f62, 0x8a4a32, 0xb7754c];
-
-function groundColor(x: number, z: number, y: number, slope: number): number {
-  const patch = fbm(x * 0.004 + 3, z * 0.004, 3);
-  let c = mixHex(PAVEMENT, SAND_LIGHT, smoothstep(0.3, 0.7, patch));
-  c = mixHex(c, SAND, 0.4);
-  c = mixHex(c, WASH, smoothstep(1, 2.8, washDepth(x, z)) * 0.55);
-  // Horizontal rock layers on the mesas, banded by height like real sandstone strata.
-  const band = STRATA[Math.floor(Math.max(0, y) / 22) % STRATA.length];
-  c = mixHex(c, band, smoothstep(25, 45, mesaHeight(x, z)) * 0.85);
-  c = mixHex(c, CLIFF, smoothstep(0.45, 0.8, slope) * 0.7);
-  return mixHex(c, RANGE, smoothstep(60, 260, mountainHeight(x, z)));
-}
-
-/** Builds a view-shaped grid: rows packed toward the camera, columns spread to the view's width. */
-export function terrainGeometry(grid: number): BufferGeometry {
-  const pos = new Float32Array(grid * grid * 3);
-  for (let r = 0; r < grid; r++) {
-    // Power curve: more rows near the camera, where each row covers more pixels.
-    const z = Z_NEAR + (Z_FAR - Z_NEAR) * Math.pow(r / (grid - 1), 1.7);
-    const w = halfWidth(z);
-    for (let c = 0; c < grid; c++) {
-      const x = (c / (grid - 1) - 0.5) * 2 * w;
-      const i = (r * grid + c) * 3;
-      pos[i] = x;
-      pos[i + 1] = heightAt(x, z);
-      pos[i + 2] = z;
+/** Per-level normal (rgb) and cavity (a) texture, built from the heights once at load. */
+function normalTexture(map: Heightmap): DataTexture {
+  const { cols, rows } = map.level;
+  const at = sampler(map);
+  const data = new Uint8Array(cols * rows * 4);
+  const cx = map.cellX;
+  const cz = map.cellZ;
+  const reach = 6 * Math.max(cx, cz);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const [dx, dz] = gradient(at, c, r, cx, cz);
+      const len = Math.hypot(dx, 1, dz);
+      const mean = (at(c - 2, r) + at(c + 2, r) + at(c, r - 2) + at(c, r + 2)) / 4;
+      // Below the local mean (a crease or a cliff base) reads as cavity; 1 is open ground.
+      const open = Math.min(1, Math.max(0, 0.8 + (at(c, r) - mean) / reach));
+      const o = (r * cols + c) * 4;
+      data[o] = Math.round((-dx / len) * 127.5 + 127.5);
+      data[o + 1] = Math.round((1 / len) * 127.5 + 127.5);
+      data[o + 2] = Math.round((-dz / len) * 127.5 + 127.5);
+      data[o + 3] = Math.round(open * 255);
     }
   }
-  const index: number[] = [];
-  for (let r = 0; r < grid - 1; r++) {
-    for (let c = 0; c < grid - 1; c++) {
-      const a = r * grid + c;
-      index.push(a, a + 1, a + grid, a + 1, a + grid + 1, a + grid);
+  const tex = new DataTexture(data, cols, rows, RGBAFormat, UnsignedByteType);
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.magFilter = LinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+interface Grid {
+  pos: Float32Array;
+  uv: Float32Array;
+  nc: number;
+  nr: number;
+}
+
+/** Positions and texture coordinates for every grid point of a level at a given step. */
+function gridPoints(map: Heightmap, step: number): Grid {
+  const { cols, rows } = map.level;
+  const nc = Math.floor((cols - 1) / step) + 1;
+  const nr = Math.floor((rows - 1) / step) + 1;
+  const pos = new Float32Array(nc * nr * 3);
+  const uv = new Float32Array(nc * nr * 2);
+  for (let j = 0; j < nr; j++) {
+    for (let i = 0; i < nc; i++) {
+      const c = i * step;
+      const r = j * step;
+      const x = map.xAt(c);
+      const z = map.zAt(r);
+      const k = j * nc + i;
+      pos.set([x, map.heights[r * cols + c] - curvatureDrop(x, z), z], k * 3);
+      uv.set([(c + 0.5) / cols, (r + 0.5) / rows], k * 2);
     }
   }
+  return { pos, uv, nc, nr };
+}
+
+interface CellFilter {
+  /** Culling frustum (wider than the real one, so off-frame shadow casters stay). */
+  frustum: Frustum;
+  /** The next finer level, whose rectangle becomes a hole in this one. */
+  finer: Heightmap | null;
+  /** How far inside the finer rectangle a cell must lie to be dropped (overlap, so no crack shows). */
+  inset: number;
+}
+
+function blockVisible(
+  g: Grid,
+  i0: number,
+  j0: number,
+  i1: number,
+  j1: number,
+  f: CellFilter,
+): boolean {
+  const box = new Box3();
+  const p = new Vector3();
+  for (const j of [j0, j1])
+    for (const i of [i0, i1]) box.expandByPoint(p.fromArray(g.pos, (j * g.nc + i) * 3));
+  // Heights inside the block can exceed its corners; pad generously for butte tops.
+  box.min.y -= 60;
+  box.max.y += 500;
+  return f.frustum.intersectsBox(box);
+}
+
+function inHole(g: Grid, k: number, f: CellFilter): boolean {
+  return f.finer !== null && f.finer.contains(g.pos[k * 3], g.pos[k * 3 + 2], f.inset);
+}
+
+function blockIndices(
+  g: Grid,
+  i0: number,
+  j0: number,
+  i1: number,
+  j1: number,
+  f: CellFilter,
+  out: number[],
+): void {
+  for (let j = j0; j < j1; j++) {
+    for (let i = i0; i < i1; i++) {
+      const a = j * g.nc + i;
+      const c = a + g.nc;
+      if (inHole(g, a, f) && inHole(g, a + 1, f) && inHole(g, c, f) && inHole(g, c + 1, f))
+        continue;
+      out.push(a, c, a + 1, a + 1, c, c + 1);
+    }
+  }
+}
+
+/** Two triangles per kept cell, for blocks inside the culling frustum. */
+function cellIndices(g: Grid, f: CellFilter): Uint32Array {
+  const out: number[] = [];
+  for (let j0 = 0; j0 < g.nr - 1; j0 += BLOCK) {
+    for (let i0 = 0; i0 < g.nc - 1; i0 += BLOCK) {
+      const i1 = Math.min(g.nc - 1, i0 + BLOCK);
+      const j1 = Math.min(g.nr - 1, j0 + BLOCK);
+      if (blockVisible(g, i0, j0, i1, j1, f)) blockIndices(g, i0, j0, i1, j1, f, out);
+    }
+  }
+  return new Uint32Array(out);
+}
+
+function levelGeometry(
+  map: Heightmap,
+  step: number,
+  frustum: Frustum,
+  finer: Heightmap | null,
+): BufferGeometry {
+  const g = gridPoints(map, step);
   const geo = new BufferGeometry();
-  geo.setAttribute("position", new BufferAttribute(pos, 3));
-  geo.setIndex(index);
-  geo.computeVertexNormals();
-  paint(geo);
+  geo.setAttribute("position", new BufferAttribute(g.pos, 3));
+  geo.setAttribute("uv", new BufferAttribute(g.uv, 2));
+  const inset = Math.max(map.cellX, map.cellZ) * step;
+  geo.setIndex(new BufferAttribute(cellIndices(g, { frustum, finer, inset }), 1));
+  geo.computeBoundingSphere();
   return geo;
 }
 
-function paint(geo: BufferGeometry): void {
-  const pos = geo.attributes.position;
-  const nrm = geo.attributes.normal;
-  const colors = new Float32Array(pos.count * 3);
-  const color = new Color();
-  for (let i = 0; i < pos.count; i++) {
-    const slope = 1 - nrm.getY(i);
-    color.setHex(groundColor(pos.getX(i), pos.getZ(i), pos.getY(i), slope));
-    colors[i * 3] = color.r;
-    colors[i * 3 + 1] = color.g;
-    colors[i * 3 + 2] = color.b;
-  }
-  geo.setAttribute("color", new BufferAttribute(colors, 3));
-}
-
-// --- cloud shadows ------------------------------------------------------------------------------------
-
-interface CloudUniforms {
-  uCloudShadow: { value: number };
-  uCloudTime: { value: number };
-}
-
-const CLOUD_FRAG = /* glsl */ `
-uniform float uCloudShadow;
-uniform float uCloudTime;
-varying vec2 vGround;
-float cHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float cNoise(vec2 p) {
-  vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(cHash(i), cHash(i + vec2(1.0, 0.0)), u.x),
-             mix(cHash(i + vec2(0.0, 1.0)), cHash(i + vec2(1.0)), u.x), u.y);
-}
-float cloudShade(vec2 p) {
-  float n = cNoise(p) * 0.55 + cNoise(p * 2.1 + 3.7) * 0.3 + cNoise(p * 4.3 + 9.1) * 0.15;
-  return smoothstep(0.48, 0.68, n);
-}
-`;
-
-/** Adds drifting cloud shadows to the ground: a noise mask that dims direct light only. */
-function patchCloudShadows(material: MeshStandardMaterial, uniforms: CloudUniforms): void {
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    shader.uniforms.uCloudShadow = uniforms.uCloudShadow;
-    shader.uniforms.uCloudTime = uniforms.uCloudTime;
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vGround;")
-      .replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;",
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${CLOUD_FRAG}`)
-      .replace(
-        "#include <lights_fragment_end>",
-        `#include <lights_fragment_end>
-        // Clouds drift slowly to the north-west; the shadow dims only direct sun, so shade stays soft.
-        vec2 cUv = vGround * 0.0011 + vec2(uCloudTime * 0.004, uCloudTime * 0.0015);
-        float cShade = uCloudShadow * cloudShade(cUv);
-        reflectedLight.directDiffuse *= 1.0 - cShade * 0.7;
-        reflectedLight.directSpecular *= 1.0 - cShade * 0.7;`,
-      );
-  };
-}
-
-// --- vegetation ---------------------------------------------------------------------------------------
-
-const BUSHES = 5000;
-const SAGUAROS = 350;
-
-function saguaroGeometry(): BufferGeometry {
-  const trunk = new CylinderGeometry(0.35, 0.45, 11, 6);
-  trunk.translate(0, 5.5, 0);
-  const armA = new CylinderGeometry(0.28, 0.28, 3.4, 5);
-  armA.translate(1.0, 6.5, 0);
-  const armB = new CylinderGeometry(0.26, 0.26, 2.6, 5);
-  armB.translate(-0.9, 7.6, 0);
-  const merged = mergeGeometries([trunk, armA, armB]);
-  trunk.dispose();
-  armA.dispose();
-  armB.dispose();
-  if (!merged) throw new Error("saguaro merge failed");
-  return merged;
-}
-
-/** True where a plant can grow: the open valley floor, not mesa tops, cliffs or the wash bed. */
-function plantable(x: number, z: number): boolean {
-  return mesaHeight(x, z) < 6 && mountainHeight(x, z) < 15 && washDepth(x, z) < 0.8;
-}
-
-function scatter(mesh: InstancedMesh, seed: number, size: readonly [number, number]): void {
-  const rand = seeded(seed);
-  const dummy = new Object3D();
-  const count = mesh.instanceMatrix.count;
-  let placed = 0;
-  for (let tries = 0; placed < count && tries < count * 4; tries++) {
-    // Denser toward the camera (a product of two uniform numbers), where single plants can be seen.
-    const z = -120 + (-3200 + 120) * rand() * rand();
-    const x = (rand() * 2 - 1) * halfWidth(z) * 0.8;
-    if (!plantable(x, z)) continue;
-    dummy.position.set(x, heightAt(x, z) - 0.2, z);
-    dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-    const s = size[0] + rand() * (size[1] - size[0]);
-    dummy.scale.set(s, s * (0.55 + rand() * 0.3), s);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(placed++, dummy.matrix);
-  }
-  mesh.count = placed;
-  mesh.userData.max = placed;
-}
-
-function makeVegetation(): InstancedMesh[] {
-  const bushes = new InstancedMesh(
-    new OctahedronGeometry(1, 0),
-    new MeshStandardMaterial({ color: 0x6a6646, roughness: 1 }),
-    BUSHES,
+/** A wide culling frustum from the fixed camera: wider than any card aspect, deeper than the far level. */
+function cullingFrustum(camera: PerspectiveCamera): Frustum {
+  const wide = camera.clone();
+  wide.fov = 34;
+  wide.aspect = 2;
+  wide.near = 1;
+  wide.far = 400_000;
+  wide.updateProjectionMatrix();
+  wide.updateMatrixWorld(true);
+  return new Frustum().setFromProjectionMatrix(
+    new Matrix4().multiplyMatrices(wide.projectionMatrix, wide.matrixWorldInverse),
   );
-  scatter(bushes, 17, [1.2, 2.6]);
-  const cacti = new InstancedMesh(
-    saguaroGeometry(),
-    new MeshStandardMaterial({ color: 0x4c5c3a, roughness: 0.9 }),
-    SAGUAROS,
-  );
-  scatter(cacti, 29, [0.8, 1.2]);
-  for (const m of [bushes, cacti]) {
-    m.castShadow = true;
-    m.receiveShadow = true;
-  }
-  return [bushes, cacti];
 }
 
-// --- part ---------------------------------------------------------------------------------------------
-
-export class Terrain implements Part {
+export class Terrain {
   readonly group = new Group();
-  private readonly ground: Mesh<BufferGeometry, MeshStandardMaterial>;
-  private readonly plants: InstancedMesh[];
-  private readonly clouds: CloudUniforms = {
-    uCloudShadow: { value: 0 },
-    uCloudTime: { value: 0 },
-  };
-  private grid: number;
+  readonly uniforms: TerrainUniforms = terrainUniforms();
+  private readonly maps: readonly Heightmap[];
+  private readonly textures: DataTexture[];
+  private readonly materials: MeshLambertMaterial[];
+  private readonly meshes: Mesh[] = [];
+  private frustum: Frustum | null = null;
+  private step = 0;
 
-  constructor(grid: number) {
-    this.grid = grid;
-    const material = new MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.96,
-      metalness: 0,
-    });
-    patchCloudShadows(material, this.clouds);
-    this.ground = new Mesh(terrainGeometry(grid), material);
-    this.ground.castShadow = true;
-    this.ground.receiveShadow = true;
-    this.plants = makeVegetation();
-    this.group.add(this.ground, ...this.plants);
+  /** `maps` finest first (detail, near, mid, far). */
+  constructor(maps: readonly Heightmap[]) {
+    this.maps = maps;
+    this.textures = maps.map(normalTexture);
+    this.materials = this.textures.map((t) => terrainMaterial(t, this.uniforms));
   }
 
-  /** Rebuilds the ground at a new grid size and thins the plants (quality tiers). */
-  setDetail(grid: number, detail: number): void {
-    if (grid !== this.grid) {
-      this.grid = grid;
-      const old = this.ground.geometry;
-      this.ground.geometry = terrainGeometry(grid);
-      old.dispose();
+  /** Ground height at world (x, z) from the finest level that covers it (no curvature drop). */
+  heightAt(x: number, z: number): number {
+    const map = this.maps.find((m) => m.contains(x, z)) ?? this.maps[this.maps.length - 1];
+    return map.heightAt(x, z);
+  }
+
+  /**
+   * Builds (or rebuilds) the meshes. `step` is the grid step of the fine levels (1 = every sample); coarse levels
+   * always use every sample. Requires: the camera already sits at its final pose (it fixes the culling wedge).
+   */
+  build(camera: PerspectiveCamera, step: number): void {
+    this.frustum ??= cullingFrustum(camera);
+    if (step === this.step) return;
+    this.step = step;
+    for (const mesh of this.meshes.splice(0)) {
+      mesh.geometry.dispose();
+      this.group.remove(mesh);
     }
-    for (const p of this.plants) p.count = Math.floor((p.userData.max as number) * detail);
+    this.maps.forEach((map, i) => {
+      // Only the fine levels thin out on cheaper tiers; their per-pixel normals keep the shading crisp.
+      const fine = Math.max(map.cellX, map.cellZ) < FINE_CELL;
+      const geo = levelGeometry(
+        map,
+        fine ? step : 1,
+        this.frustum as Frustum,
+        this.maps[i - 1] ?? null,
+      );
+      const mesh = new Mesh(geo, this.materials[i]);
+      // The far level sits beyond any shadow the sun casts into the frame.
+      const last = i === this.maps.length - 1;
+      // On the cheapest tier only the fine levels cast shadows (the buttes and the near rims).
+      mesh.castShadow = !last && (fine || step < 3);
+      mesh.receiveShadow = !last;
+      mesh.matrixAutoUpdate = false;
+      this.meshes.push(mesh);
+      this.group.add(mesh);
+    });
   }
 
-  update(frame: Frame): void {
-    const { weather, weatherAmount } = frame.sky;
-    const shadowing = weather === "clouds" ? 1 : weather === "rain" ? 0.8 : 0;
-    this.clouds.uCloudShadow.value = shadowing * weatherAmount;
-    this.clouds.uCloudTime.value = frame.t;
+  /** Cloud shadows: `coverage` 0..1 and a drift in meters. */
+  setClouds(coverage: number, driftX: number, driftZ: number): void {
+    this.uniforms.uCloud.value = coverage;
+    this.uniforms.uCloudOffset.value.set(driftX, driftZ);
+  }
+
+  dispose(): void {
+    for (const mesh of this.meshes) mesh.geometry.dispose();
+    for (const m of this.materials) m.dispose();
+    for (const t of this.textures) t.dispose();
   }
 }

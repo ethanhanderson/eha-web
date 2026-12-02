@@ -5,50 +5,45 @@ export interface Tier {
   name: "low" | "medium" | "high";
   /** Upper bound for the device pixel ratio. */
   pixelRatio: number;
-  /** MSAA samples for the scene render target; fixed when the composer is created. */
-  samples: number;
-  /** Shadow map size in pixels. */
+  /** Grid step of the fine terrain levels (1 = every 5 m / 15.6 m sample). Per-pixel normals keep shading fine. */
+  terrainStep: number;
+  /** Sun shadow map size in pixels. */
   shadowMapSize: number;
-  /** PCF filter radius; 1 is hard-edged and cheapest. */
-  shadowRadius: number;
-  /** Terrain grid resolution (vertices per side). */
-  terrainGrid: number;
-  /** Blur passes for halation (each is one horizontal plus one vertical pass). */
-  halationPasses: number;
-  /** 0..1 share of bushes, saguaros and stars to draw. */
-  detail: number;
+  /** MIP levels of the halation blur (more is a wider, softer glow). */
+  halationLevels: number;
+  /** Most plants placed on a lush visit (the variant's density scales it down). */
+  plants: number;
+  /** Volumetric clouds during cloud and rain events; otherwise a cheap cloud deck. */
+  clouds: boolean;
 }
 
 export const TIERS: readonly Tier[] = [
   {
     name: "low",
     pixelRatio: 1,
-    samples: 0,
+    terrainStep: 3,
     shadowMapSize: 1024,
-    shadowRadius: 1,
-    terrainGrid: 128,
-    halationPasses: 1,
-    detail: 0.4,
+    halationLevels: 4,
+    plants: 6000,
+    clouds: false,
   },
   {
     name: "medium",
     pixelRatio: 1.5,
-    samples: 4,
+    terrainStep: 2,
     shadowMapSize: 2048,
-    shadowRadius: 2,
-    terrainGrid: 168,
-    halationPasses: 2,
-    detail: 0.7,
+    halationLevels: 6,
+    plants: 20000,
+    clouds: false,
   },
   {
     name: "high",
     pixelRatio: 2,
-    samples: 4,
-    shadowMapSize: 2048,
-    shadowRadius: 3,
-    terrainGrid: 208,
-    halationPasses: 2,
-    detail: 1,
+    terrainStep: 1,
+    shadowMapSize: 4096,
+    halationLevels: 7,
+    plants: 45000,
+    clouds: true,
   },
 ];
 
