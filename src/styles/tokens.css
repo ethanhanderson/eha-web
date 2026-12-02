@@ -55,6 +55,8 @@
   --scene-sand: #e7b989;
   --scene-sand-deep: #d99a6c;
 
+  --ambient-strength: 0.5;
+
   /* ---- Type ---- */
   --font-display:
     "Inter Variable", "Inter", system-ui, sans-serif; /* one family keeps the type simple */
@@ -177,5 +179,6 @@
     --shadow-lg: var(--ring-strong);
     --drop-device: drop-shadow(0 0 0 transparent);
     --outline-image: oklch(1 0 0 / 0.1);
+    --ambient-strength: 0.42;
   }
 }

@@ -1,3 +1,30 @@
+/* The hero section is the positioning frame for the ambient glow behind the card. */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Ambient glow: the scene's frame, tiny and heavily blurred, spilling past the card onto the page. */
+.ambient {
+  position: absolute;
+  inset: -12% -18% -45%;
+  z-index: -1;
+  width: calc(100% + 36%);
+  height: calc(100% + 57%);
+  pointer-events: none;
+  filter: blur(72px) saturate(1.25);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.ambient[data-ready] {
+  opacity: var(--ambient-strength);
+}
+
+.hero:has([data-scene="static"]) .ambient {
+  display: none;
+}
+
 /* Hero card: the desert fills it; a progressive blur at the bottom carries the name and bio. */
 .hero__card {
   position: relative;

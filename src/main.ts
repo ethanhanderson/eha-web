@@ -7,6 +7,7 @@ import { renderHero } from "./sections/hero.ts";
 import { renderNetwork } from "./sections/network.ts";
 import { renderBento } from "./sections/bento.ts";
 import { CaseDialog } from "./components/caseDialog.ts";
+import { mountAmbient } from "./components/ambient.ts";
 import { initClock } from "./interactions/clock.ts";
 import { initCopy } from "./interactions/copyEmail.ts";
 import { initEnter } from "./interactions/enter.ts";
@@ -46,6 +47,8 @@ run("marquee", () => initMarquee(app));
 run("scene", () => {
   const host = app.querySelector<HTMLElement>("[data-scene]");
   if (!host) return;
+  const hero = host.closest<HTMLElement>(".hero");
+  if (hero) mountAmbient(hero, host);
   void import("./scene/desert.ts")
     .then(({ mountDesert }) => mountDesert(host))
     .catch((error: unknown) => {
