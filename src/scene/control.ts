@@ -1,14 +1,17 @@
 // Visitor controls for the scene (`scene:control` in, `scene:state` out), as pure state that the mount drives.
-// Time jumps ease the clock over TIME_EASE real seconds; a picked weather cross-fades over WEATHER_EASE seconds
-// (the random events use a slow 15 s fade). Under reduced motion, or while the scene is paused, both jump.
+// Every visitor change, time or weather, from any state to any other, takes exactly TRANSITION seconds, so the
+// scene always answers a pick with the same rhythm (the random events keep their slow 15 s fade). Under reduced
+// motion, or while the scene is paused, both jump.
 import type { SceneControl } from "../lib/sceneEvents.ts";
 import { DAY_SECONDS, type Weather, type WeatherSample } from "./cycle.ts";
 
 // The event contract (SceneControl, SceneState, event names) lives in src/lib/sceneEvents.ts, shared with the page.
 export type { SceneControl, SceneState } from "../lib/sceneEvents.ts";
 
-export const TIME_EASE = 1.5;
-export const WEATHER_EASE = 3;
+/** Real seconds for any visitor-picked change. */
+export const TRANSITION = 2.4;
+export const TIME_EASE = TRANSITION;
+export const WEATHER_EASE = TRANSITION;
 
 const WEATHERS: readonly Weather[] = ["clear", "clouds", "rain", "dust"];
 
@@ -65,7 +68,8 @@ export function blendWeather(b: Blend, t: number, random: WeatherSample): Weathe
   const target: WeatherSample =
     b.to === null ? random : { weather: b.to, amount: b.to === "clear" ? 0 : 1 };
   const k = b.duration <= 0 ? 1 : Math.min(1, Math.max(0, (t - b.start) / b.duration));
-  if (k >= 1) return target;
+  // A tolerance, so float error at the exact end time (e.g. 22.4 - 20 < 2.4) still lands on the target.
+  if (k >= 1 - 1e-6) return target;
   const same = b.from.weather === target.weather || b.from.amount <= 0 || target.amount <= 0;
   if (same) {
     const weather = target.amount > 0 ? target.weather : b.from.weather;

@@ -1,63 +1,88 @@
-import { animate } from "motion";
+import { animate, stagger } from "motion";
 import type { Cleanup } from "../lib/motion.ts";
 import { prefersReducedMotion } from "../lib/motion.ts";
 import { controlScene, type SceneWeather } from "../lib/sceneEvents.ts";
 
-const EASE = [0.23, 1, 0.32, 1] as const;
-const OPEN_S = 0.42;
-const CLOSE_S = 0.28;
-const ITEM_STEP_S = 0.025;
+const EASE = [0.32, 0.72, 0, 1] as const;
+const EXPAND_S = 0.62;
+const COLLAPSE_S = 0.48;
+
+interface Parts {
+  section: HTMLElement;
+  card: HTMLElement;
+  expand: HTMLButtonElement;
+  collapse: HTMLButtonElement;
+  panel: HTMLElement;
+  options: HTMLButtonElement[];
+}
+
+function findParts(root: HTMLElement): Parts | null {
+  const card = root.querySelector<HTMLElement>("[data-scene]");
+  const section = card?.closest<HTMLElement>(".hero");
+  const expand = card?.querySelector<HTMLButtonElement>("[data-scene-expand]");
+  const collapse = card?.querySelector<HTMLButtonElement>("[data-scene-collapse]");
+  const panel = card?.querySelector<HTMLElement>("[data-scene-panel]");
+  if (!card || !section || !expand || !collapse || !panel) return null;
+  const options = [...panel.querySelectorAll<HTMLButtonElement>("[data-scene-option]")];
+  return { section, card, expand, collapse, panel, options };
+}
 
 /**
- * Scene menu behavior. The open button grows into the bar: the bar starts as a circle at the open button and
- * widens left and right while it slides to the center, and its items fade in outward from the middle. A time or
- * weather option overrides the scene (press it again to release it). Closing, with the close button or Escape,
- * removes every override, folds the bar back into the open button, and returns focus to it. Pause is separate:
- * the scene owns `button[data-scene-toggle]`, and closing does not change it.
- * Requires: the `[data-scene-menu]` markup from `renderHero`, inside the `[data-scene]` host.
- * Ensures: at most one pressed option per group; a closed bar leaves no override on the scene; under reduced
- * motion the bar opens and closes without animation (I3).
+ * The transform and clip that make the card, laid out at `to`, look exactly like it did at `from`: a uniform scale
+ * (so the scene is never stretched) that covers `from`, centered on it, then clipped back to `from`'s shape.
+ */
+function flip(from: DOMRect, to: DOMRect, radiusFrom: number): { transform: string; clip: string } {
+  const s = Math.max(from.width / to.width, from.height / to.height);
+  const tx = from.left + from.width / 2 - (to.left + (to.width * s) / 2);
+  const ty = from.top + from.height / 2 - (to.top + (to.height * s) / 2);
+  const ix = Math.max(0, (to.width - from.width / s) / 2);
+  const iy = Math.max(0, (to.height - from.height / s) / 2);
+  return {
+    transform: `translate(${tx}px, ${ty}px) scale(${s})`,
+    clip: `inset(${iy}px ${ix}px round ${radiusFrom / s}px)`,
+  };
+}
+
+function radiusOf(el: HTMLElement): number {
+  return Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+}
+
+/** Everything on the page except the hero section, made inert while the card is expanded (it acts as a dialog). */
+function pageSiblings(section: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  for (
+    let node: HTMLElement | null = section;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
+    for (const sib of node.parentElement?.children ?? []) {
+      if (sib !== node && sib instanceof HTMLElement) out.push(sib);
+    }
+  }
+  return out;
+}
+
+/**
+ * Scene explorer. The maximize button expands the hero card with Motion into a card that fills most of the viewport
+ * (a FLIP: the card jumps to its expanded layout, then a uniform scale and a clip carry it from its old box, so the
+ * scene is never stretched). The name and bio slip away toward the bottom-left corner and the preview panel rises at
+ * the bottom. A preview card sends one `scene:control` change; the scene eases every change over the same duration.
+ * Collapsing (the minimize button or Escape) releases every override, plays the motion in reverse, and returns focus.
+ * Requires: the explorer markup from `renderHero`, inside the `[data-scene]` host.
+ * Ensures: at most one pressed card per group; while expanded the rest of the page is inert and does not scroll;
+ * a collapsed card leaves no override on the scene; under reduced motion the change is instant (I3).
  */
 export function initSceneMenu(root: HTMLElement): Cleanup {
-  const menu = root.querySelector<HTMLElement>("[data-scene-menu]");
-  const host = menu?.closest<HTMLElement>("[data-scene]");
-  const openButton = menu?.querySelector<HTMLButtonElement>("[data-scene-menu-open]");
-  const bar = menu?.querySelector<HTMLElement>("[data-scene-menu-bar]");
-  const closeButton = menu?.querySelector<HTMLButtonElement>("[data-scene-menu-close]");
-  if (!menu || !host || !openButton || !bar || !closeButton) return () => {};
-
-  const options = [...bar.querySelectorAll<HTMLButtonElement>("[data-scene-option]")];
-  const items = [...bar.querySelectorAll<HTMLElement>("[data-scene-item]")].filter(
-    (el) => !el.hidden,
-  );
+  const p = findParts(root);
+  if (!p) return () => {};
+  const { section, card, expand, collapse, panel, options } = p;
   let running: { stop(): void }[] = [];
+  let inert: HTMLElement[] = [];
+  let busy = false;
 
   const stopAll = (): void => {
     for (const r of running) r.stop();
     running = [];
-  };
-
-  /** The bar clipped to a circle the size of the open button, and its x offset from the open button's center. */
-  const collapsed = (): { x: number; clip: string } => {
-    const b = bar.getBoundingClientRect();
-    const o = openButton.getBoundingClientRect();
-    const side = Math.max(0, (b.width - o.width) / 2);
-    const top = Math.max(0, (b.height - o.height) / 2);
-    return {
-      x: o.left + o.width / 2 - (b.left + b.width / 2),
-      clip: `inset(${top}px ${side}px ${top}px ${side}px round 999px)`,
-    };
-  };
-
-  /** Items sorted by distance from the close button, so they appear and leave from the middle outward. */
-  const outward = (): HTMLElement[] => {
-    const c = closeButton.getBoundingClientRect();
-    const mid = c.left + c.width / 2;
-    const dist = (el: HTMLElement): number => {
-      const r = el.getBoundingClientRect();
-      return Math.abs(r.left + r.width / 2 - mid);
-    };
-    return items.filter((el) => el !== closeButton).sort((a, b) => dist(a) - dist(b));
   };
 
   const press = (button: HTMLButtonElement | null, group: string): void => {
@@ -66,108 +91,148 @@ export function initSceneMenu(root: HTMLElement): Cleanup {
     }
   };
 
-  const open = (): void => {
-    if (!bar.hidden) return;
-    stopAll();
-    // Clear what the last close left, so the measurements below see the bar at rest.
-    bar.style.removeProperty("transform");
-    bar.style.removeProperty("clip-path");
-    bar.hidden = false;
-    menu.dataset.open = "";
-    openButton.setAttribute("aria-expanded", "true");
-    (options[0] ?? closeButton).focus({ preventScroll: true });
-    if (prefersReducedMotion()) return;
-    const from = collapsed();
-    running.push(
-      animate(
-        bar,
-        { x: [from.x, 0], clipPath: [from.clip, "inset(0px 0px 0px 0px round 999px)"] },
-        { duration: OPEN_S, ease: EASE },
-      ),
+  const lockPage = (on: boolean): void => {
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    if (on) inert = pageSiblings(section);
+    for (const el of inert) el.inert = on;
+    if (!on) inert = [];
+  };
+
+  const overlays = (): HTMLElement[] => [
+    ...card.querySelectorAll<HTMLElement>(".hero__top, .hero__expand, .scene-panel__controls"),
+  ];
+
+  const animateOpen = (from: DOMRect, radius: number): void => {
+    busy = true;
+    const start = flip(from, card.getBoundingClientRect(), radius);
+    const end = `inset(0px 0px round ${radiusOf(card)}px)`;
+    const cards = [...panel.querySelectorAll<HTMLElement>(".scene-card")];
+    const move = animate(
+      card,
+      { transform: [start.transform, "none"], clipPath: [start.clip, end] },
+      { duration: EXPAND_S, ease: EASE },
     );
-    outward().forEach((el, i) => {
-      running.push(
-        animate(
-          el,
-          { opacity: [0, 1], scale: [0.6, 1], filter: ["blur(3px)", "blur(0px)"] },
-          { duration: 0.3, ease: EASE, delay: 0.06 + i * ITEM_STEP_S },
-        ),
-      );
+    running = [
+      move,
+      animate(overlays(), { opacity: [0, 1] }, { duration: 0.3, delay: EXPAND_S * 0.65 }),
+      animate(
+        cards,
+        { opacity: [0, 1], y: [24, 0] },
+        {
+          type: "spring",
+          duration: 0.55,
+          bounce: 0.12,
+          delay: stagger(0.035, { startDelay: EXPAND_S * 0.45 }),
+        },
+      ),
+    ];
+    void move.finished.then(() => {
+      busy = false;
+      card.style.removeProperty("transform");
+      card.style.removeProperty("clip-path");
     });
   };
 
-  const finishClose = (hadFocus: boolean): void => {
-    bar.hidden = true;
-    bar.style.removeProperty("transform");
-    bar.style.removeProperty("clip-path");
-    for (const el of items) {
-      el.style.removeProperty("opacity");
+  const open = (): void => {
+    if (card.hasAttribute("data-expanded") || busy) return;
+    stopAll();
+    const from = card.getBoundingClientRect();
+    const radius = radiusOf(card);
+    // Keep the page from jumping while the card leaves the flow.
+    section.style.height = `${from.height}px`;
+    card.setAttribute("data-expanded", "");
+    panel.hidden = false;
+    expand.setAttribute("aria-expanded", "true");
+    lockPage(true);
+    const pressed = options.find((o) => o.getAttribute("aria-pressed") === "true");
+    (pressed ?? options[0] ?? collapse).focus({ preventScroll: true });
+    if (!prefersReducedMotion()) animateOpen(from, radius);
+  };
+
+  const finishClose = (): void => {
+    card.removeAttribute("data-expanded");
+    panel.hidden = true;
+    section.style.removeProperty("height");
+    for (const el of [card, panel, ...overlays()]) {
       el.style.removeProperty("transform");
-      el.style.removeProperty("filter");
+      el.style.removeProperty("clip-path");
+      el.style.removeProperty("opacity");
     }
-    delete menu.dataset.open;
-    if (hadFocus) openButton.focus({ preventScroll: true });
+    busy = false;
+    // The maximize button is hidden while the card is expanded, so focus returns once the card is back at rest.
+    expand.focus({ preventScroll: true });
+  };
+
+  const animateClose = (): void => {
+    busy = true;
+    const from = card.getBoundingClientRect();
+    const target = section.getBoundingClientRect();
+    // The resting card's radius comes from the stylesheet without the expanded state.
+    card.removeAttribute("data-expanded");
+    const restRadius = radiusOf(card);
+    card.setAttribute("data-expanded", "");
+    const end = flip(target, from, restRadius);
+    const move = animate(
+      card,
+      {
+        transform: ["none", end.transform],
+        clipPath: [`inset(0px 0px round ${radiusOf(card)}px)`, end.clip],
+      },
+      { duration: COLLAPSE_S, ease: EASE },
+    );
+    running = [animate([...overlays(), panel], { opacity: 0 }, { duration: 0.15 }), move];
+    void move.finished.then(finishClose);
   };
 
   const close = (): void => {
-    if (bar.hidden || menu.dataset.closing !== undefined) return;
-    const hadFocus = menu.contains(document.activeElement);
-    for (const o of options) o.setAttribute("aria-pressed", "false");
-    controlScene(host, { timeOfDay: null, weather: null });
-    openButton.setAttribute("aria-expanded", "false");
+    if (!card.hasAttribute("data-expanded") || busy) return;
     stopAll();
-    if (prefersReducedMotion()) {
-      finishClose(hadFocus);
-      return;
-    }
-    menu.dataset.closing = "";
-    const to = collapsed();
-    const fade = outward().reverse();
-    fade.forEach((el, i) => {
-      running.push(
-        animate(el, { opacity: 0, scale: 0.7 }, { duration: 0.16, ease: EASE, delay: i * 0.012 }),
-      );
-    });
-    const shrink = animate(
-      bar,
-      { x: to.x, clipPath: to.clip },
-      { duration: CLOSE_S, ease: EASE, delay: 0.06 },
-    );
-    running.push(shrink);
-    void shrink.finished.then(() => {
-      delete menu.dataset.closing;
-      finishClose(hadFocus);
-    });
+    // Release every override; the scene eases back to its own clock and weather at the usual pace.
+    controlScene(card, { timeOfDay: null, weather: null });
+    press(null, "time");
+    press(null, "weather");
+    expand.setAttribute("aria-expanded", "false");
+    lockPage(false);
+    if (prefersReducedMotion()) finishClose();
+    else animateClose();
   };
 
-  const onOption = (event: Event): void => {
-    const button = (event.target as Element).closest<HTMLButtonElement>("[data-scene-option]");
-    if (!button) return;
+  const pick = (button: HTMLButtonElement): void => {
     const group = button.dataset.sceneOption;
-    const on = button.getAttribute("aria-pressed") !== "true";
-    press(on ? button : null, group ?? "");
-    if (group === "time") {
-      controlScene(host, { timeOfDay: on ? Number(button.dataset.value) : null });
-    } else if (group === "weather") {
-      controlScene(host, { weather: on ? (button.dataset.value as SceneWeather) : null });
+    const value = button.dataset.value ?? "";
+    if (group === "time") controlScene(card, { timeOfDay: Number(value) });
+    else if (group === "weather") controlScene(card, { weather: value as SceneWeather });
+    else return;
+    press(button, group);
+  };
+
+  const onClick = (event: Event): void => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest("[data-scene-expand]")) open();
+    else if (target.closest("[data-scene-collapse]")) close();
+    else {
+      const option = target.closest<HTMLButtonElement>("[data-scene-option]");
+      if (option) pick(option);
+    }
+  };
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key === "Escape" && card.hasAttribute("data-expanded")) {
+      event.preventDefault();
+      close();
     }
   };
 
-  const onKey = (event: KeyboardEvent): void => {
-    if (event.key !== "Escape" || bar.hidden) return;
-    event.stopPropagation();
-    close();
-  };
-
-  openButton.addEventListener("click", open);
-  closeButton.addEventListener("click", close);
-  bar.addEventListener("click", onOption);
-  menu.addEventListener("keydown", onKey);
+  card.addEventListener("click", onClick);
+  document.addEventListener("keydown", onKey);
   return () => {
     stopAll();
-    openButton.removeEventListener("click", open);
-    closeButton.removeEventListener("click", close);
-    bar.removeEventListener("click", onOption);
-    menu.removeEventListener("keydown", onKey);
+    card.removeEventListener("click", onClick);
+    document.removeEventListener("keydown", onKey);
+    if (card.hasAttribute("data-expanded")) {
+      controlScene(card, { timeOfDay: null, weather: null });
+      lockPage(false);
+      finishClose();
+    }
   };
 }

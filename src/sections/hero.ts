@@ -1,7 +1,6 @@
 import type { Profile, UiCopy } from "../content/types.ts";
 import { h, svg } from "../lib/dom.ts";
 import { icon } from "./parts.ts";
-import type { NucleoName } from "../icons/nucleo.ts";
 import { SECTION_IDS } from "./ids.ts";
 
 /** Stacked blur layers: each one blurs more and is masked to a lower band, so the blur ramps up toward the bottom. */
@@ -50,140 +49,164 @@ function placeChip(profile: Profile): HTMLElement {
   );
 }
 
-// Icons for the presets, keyed by preset value (seconds since midnight, or weather name).
-const TIME_ICONS: Readonly<Record<number, NucleoName>> = {
-  [7.5 * 3600]: "sunrise",
-  [12 * 3600]: "sun",
-  [17.25 * 3600]: "sunset",
-  [22 * 3600]: "moon-stars",
-};
-const WEATHER_ICONS: Readonly<Record<string, NucleoName>> = {
-  clear: "cloud-slash",
-  clouds: "cloud",
-  rain: "cloud-showers",
-  dust: "wind",
-};
+// Caret icons from the Nucleo UI family (18px outline), inlined so the hero needs no change to the shared icon set.
+const EXPAND_PATHS = [
+  "M8.646,14.25H4c-.138,0-.25-.112-.25-.25v-4.646c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z",
+  "M9.354,3.75h4.646c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177l-4.646-4.646c-.157-.157-.046-.427,.177-.427Z",
+];
+const COLLAPSE_PATHS = [
+  "M15.146,7.75h-4.646c-.138,0-.25-.112-.25-.25V2.854c0-.223,.269-.334,.427-.177l4.646,4.646c.157,.157,.046,.427-.177,.427Z",
+  "M2.854,10.25H7.5c.138,0,.25,.112,.25,.25v4.646c0,.223-.269,.334-.427,.177L2.677,10.677c-.157-.157-.046-.427,.177-.427Z",
+];
 
-/** Round icon button inside the bar; `label` is its accessible name and tooltip. */
-function barButton(
-  attrs: Record<string, string>,
-  iconName: NucleoName,
-  label: string,
-): HTMLElement {
-  return h(
-    "button",
-    { type: "button", class: "scene-menu__item", title: label, "data-scene-item": "", ...attrs },
-    icon(iconName),
-    h("span", { class: "visually-hidden" }, label),
+function caretIcon(paths: readonly string[]): SVGElement {
+  return svg(
+    "svg",
+    {
+      class: "icon",
+      viewBox: "0 0 18 18",
+      width: "16",
+      height: "16",
+      fill: "none",
+      "aria-hidden": "true",
+      focusable: "false",
+    },
+    ...paths.map((d) =>
+      svg("path", {
+        d,
+        stroke: "currentColor",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      }),
+    ),
   );
 }
 
-function preset(
-  group: "time" | "weather",
-  value: string,
-  iconName: NucleoName,
-  label: string,
-): HTMLElement {
-  return barButton(
-    { "data-scene-option": group, "data-value": value, "aria-pressed": "false" },
-    iconName,
-    label,
+// Preview image for each preset, captured from the scene itself (public/scene/previews/).
+const PREVIEWS: Readonly<Record<string, string>> = {
+  [String(7.5 * 3600)]: "sunrise",
+  [String(12 * 3600)]: "noon",
+  [String(17.25 * 3600)]: "sunset",
+  [String(22 * 3600)]: "night",
+  clear: "clear",
+  clouds: "clouds",
+  rain: "rain",
+  dust: "dust",
+};
+
+/** One preview card: the scene image, a progressive blur along its bottom, and the name over the blur. */
+function stateCard(group: "time" | "weather", value: string, label: string): HTMLElement {
+  return h(
+    "button",
+    {
+      type: "button",
+      class: "scene-card",
+      "data-scene-option": group,
+      "data-value": value,
+      "aria-pressed": "false",
+    },
+    h("img", {
+      class: "scene-card__img",
+      src: `/scene/previews/${PREVIEWS[value] ?? "noon"}.webp`,
+      width: "480",
+      height: "300",
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+      draggable: "false",
+    }),
+    h(
+      "span",
+      { class: "scene-card__blur", "aria-hidden": "true" },
+      h("span"),
+      h("span"),
+      h("span"),
+    ),
+    h("span", { class: "scene-card__label" }, label),
   );
 }
 
 /**
- * Scene menu: a round button in the bottom-right corner. Open, it grows into a bar centered on the card's bottom
- * edge: the close button sits in the middle, where the open button was drawn from, with pause and the time presets
- * to its left and the weather presets to its right. Behavior and motion live in `initSceneMenu`.
- * Ensures: one `button[data-scene-menu-open]`, one `[data-scene-menu-bar]` (hidden) holding one
- * `button[data-scene-toggle]`, one `button[data-scene-menu-close]`, and option buttons with `data-scene-option`.
+ * Explorer: the maximize button in the card's corner, and the panel of preview cards that shows while the card is
+ * expanded. Behavior and motion live in `initSceneMenu` (src/interactions/sceneMenu.ts).
+ * Ensures: one `button[data-scene-expand]`; one `[data-scene-panel]` (hidden) holding one `button[data-scene-toggle]`
+ * (pause), one `button[data-scene-collapse]`, and one `button[data-scene-option]` per time and weather preset.
  */
-function sceneMenu(ui: UiCopy): HTMLElement {
+function explorer(ui: UiCopy): HTMLElement[] {
   const m = ui.sceneMenu;
-  const group = (label: string, side: "start" | "end", ...items: HTMLElement[]): HTMLElement =>
+  const group = (label: string, cards: HTMLElement[]): HTMLElement =>
     h(
       "div",
-      { class: `scene-menu__group scene-menu__group--${side}`, role: "group", "aria-label": label },
-      ...items,
+      { class: "scene-panel__group", role: "group", "aria-label": label },
+      h("p", { class: "scene-panel__title", "aria-hidden": "true" }, label),
+      h("div", { class: "scene-panel__cards" }, ...cards),
     );
   const pause = h(
     "button",
     {
       type: "button",
-      class: "scene-menu__item scene-menu__pause",
-      "data-scene-item": "",
+      class: "hero__round scene-panel__pause",
       "data-scene-toggle": "",
       "data-pause-label": ui.actions.pauseMotion,
       "data-play-label": ui.actions.playMotion,
       "aria-pressed": "false",
     },
-    icon("media-pause", "icon scene-menu__pause-icon"),
-    icon("media-play", "icon scene-menu__play-icon"),
+    icon("media-pause", "icon scene-panel__pause-icon"),
+    icon("media-play", "icon scene-panel__play-icon"),
     h("span", { class: "visually-hidden", "data-toggle-label": "" }, ui.actions.pauseMotion),
   );
-  return h(
+  const expand = h(
+    "button",
+    {
+      type: "button",
+      class: "hero__round hero__expand",
+      title: m.open,
+      "data-scene-expand": "",
+      "aria-expanded": "false",
+      "aria-controls": "scene-panel",
+    },
+    caretIcon(EXPAND_PATHS),
+    h("span", { class: "visually-hidden" }, m.open),
+  );
+  const panel = h(
     "div",
-    { class: "scene-menu", "data-scene-menu": "" },
-    h(
-      "button",
-      {
-        type: "button",
-        class: "scene-menu__open hero__round",
-        title: m.open,
-        "data-scene-menu-open": "",
-        "aria-expanded": "false",
-        "aria-controls": "scene-menu-bar",
-      },
-      icon("sliders"),
-      h("span", { class: "visually-hidden" }, m.open),
+    {
+      class: "scene-panel",
+      id: "scene-panel",
+      role: "group",
+      "aria-label": m.label,
+      "data-scene-panel": "",
+      hidden: true,
+    },
+    group(
+      m.timeGroup,
+      m.times.map((t) => stateCard("time", String(t.value), t.label)),
+    ),
+    group(
+      m.weatherGroup,
+      m.weathers.map((w) => stateCard("weather", w.value, w.label)),
     ),
     h(
       "div",
-      {
-        class: "scene-menu__bar",
-        id: "scene-menu-bar",
-        role: "group",
-        "aria-label": m.label,
-        "data-scene-menu-bar": "",
-        hidden: true,
-      },
+      { class: "scene-panel__controls" },
+      pause,
       h(
-        "div",
-        { class: "scene-menu__side scene-menu__side--start" },
-        pause,
-        group(
-          m.timeGroup,
-          "start",
-          ...m.times.map((t) =>
-            preset("time", String(t.value), TIME_ICONS[t.value] ?? "sun", t.label),
-          ),
-        ),
-      ),
-      barButton(
-        { class: "scene-menu__item scene-menu__close", "data-scene-menu-close": "" },
-        "xmark",
-        m.close,
-      ),
-      h(
-        "div",
-        { class: "scene-menu__side scene-menu__side--end" },
-        group(
-          m.weatherGroup,
-          "end",
-          ...m.weathers.map((w) =>
-            preset("weather", w.value, WEATHER_ICONS[w.value] ?? "cloud", w.label),
-          ),
-        ),
+        "button",
+        { type: "button", class: "hero__round", title: m.close, "data-scene-collapse": "" },
+        caretIcon(COLLAPSE_PATHS),
+        h("span", { class: "visually-hidden" }, m.close),
       ),
     ),
   );
+  return [expand, panel];
 }
 
 /**
  * Hero card: the `[data-scene]` host fills the card. The monogram sits top left, the time and location chip top
- * right, the scene menu bottom right, and a progressive blur band at the bottom holds the name, role, and bio.
- * Ensures: <section id="intro"> with one `[data-scene]` element; the scene menu and its `button[data-scene-toggle]`
- * sit inside that element; the text sits in normal flow (not only on the canvas), so it reads when the scene is static.
+ * right, the maximize button bottom right, and a progressive blur band at the bottom holds the name, role, and bio.
+ * Expanded, the card fills most of the viewport, the text hides toward the bottom left, and the preview panel shows.
+ * Ensures: <section id="intro"> with one `[data-scene]` element; the explorer (maximize button, panel, and the pause
+ * `button[data-scene-toggle]`) sits inside that element; the text sits in normal flow, so it reads when the scene is static.
  */
 export function renderHero(profile: Profile, ui: UiCopy): HTMLElement {
   return h(
@@ -201,7 +224,7 @@ export function renderHero(profile: Profile, ui: UiCopy): HTMLElement {
         h("p", { class: "hero__role", "data-enter": "" }, profile.role),
         h("p", { class: "hero__bio", "data-enter": "" }, profile.intro),
       ),
-      sceneMenu(ui),
+      ...explorer(ui),
     ),
   );
 }
