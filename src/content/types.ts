@@ -106,3 +106,10 @@ export interface UiCopy {
   casePager: string;
   colophon: string;
 }
+
+/** One interest category shown as a carousel tile in the bento. Items are Ethan's own (I7: none invented). */
+export interface InterestGroup {
+  id: string;
+  title: string;
+  items: readonly { name: string; note?: string }[];
+}

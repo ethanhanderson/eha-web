@@ -6,6 +6,16 @@ Layout and motion come from the reference sites (anishfn.ink, hamzaalabou.com, d
 from his locked brand toolkit (Space Grotesk, Inter, IBM Plex Mono; Palette A).
 Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. No UI framework.
 
+## Branch `bento-desert` (design variant, skeleton proposed 2026-12-01)
+No header. Hero card (three.js desert, `src/scene/`) with name and bio under a progressive blur, a networking card,
+then a bento of case study tiles and interest carousels. Reuses `content`, `lib`, `CaseDialog`, `renderDevice`, `initCopy`, `initClock`.
+- `src/scene/cycle.ts` — `skyAt(seconds): SkyState`, `Weather`, `DAY_SECONDS`, `WEATHER_SECONDS` (pure)
+- `src/scene/desert.ts` — `mountDesert(host): Cleanup` (only entry to `src/scene/`)
+- `src/sections/hero.ts` — `renderHero(profile, ui)`; `network.ts` — `renderNetwork(profile, ui)`; `bento.ts` — `renderBento(studies, interests, ui)`
+- `src/interactions/marquee.ts` — `initMarquee(root)`; `src/content/interests.ts` — `interests: InterestGroup[]`
+- Data flow: content -> hero/network/bento; app -> scene : HTMLElement host; scene.desert -> scene.cycle : seconds -> SkyState
+- Tests: `test/cycle.test.ts`
+
 ## Capabilities
 
 - **content** — `src/content/` — all copy and case-study data, typed (I1, I6, I7).

@@ -16,12 +16,12 @@ check "copy literal outside src/content/ (I1)" \
   "grep -rnE --include=*.ts \"[\\\"'\\\`][A-Z][a-z]+ [a-z]+ [a-z]+\" src/sections src/components | $nocomment | grep -v 'throw new Error'"
 # I2: only src/shader/ touches GPU APIs or imports shader internals.
 check "GPU API outside src/shader/ (I2)" \
-  "$code 'navigator(\.|\[.)gpu|getContext[[:space:]]*\(.(webgpu|webgl)|OffscreenCanvas' src | grep -v '^src/shader/' | $nocomment"
+  "$code 'navigator(\.|\[.)gpu|getContext[[:space:]]*\(.(webgpu|webgl)|OffscreenCanvas' src | grep -vE '^src/(shader|scene)/' | $nocomment"
 check "shader internals imported outside src/shader/ (I2)" \
   "$code 'shader/(webgpu|webgl|backend)' src | grep -v '^src/shader/'"
 # I3: animation loops only in shader/interactions/components; a reduced-motion block exists in CSS.
 check "animation loop outside allowed modules (I3)" \
-  "$code 'requestAnimationFrame|setInterval|\.animate\(' src | grep -vE '^src/(shader|interactions|components)/' | $nocomment"
+  "$code 'requestAnimationFrame|setInterval|\.animate\(' src | grep -vE '^src/(shader|scene|interactions|components)/' | $nocomment"
 check "no prefers-reduced-motion block in base.css (I3)" \
   "grep -q 'prefers-reduced-motion' src/styles/base.css || echo src/styles/base.css"
 # I4: raw colors only in tokens.css (properties only, so id selectors do not match).
