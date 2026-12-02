@@ -61,9 +61,8 @@
   --font-display:
     "Inter Variable", "Inter", system-ui, sans-serif; /* one family keeps the type simple */
   --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
 
-  --text-xs: 0.75rem; /* 12 mono labels */
+  --text-xs: 0.75rem; /* 12 labels */
   --text-sm: 0.8125rem; /* 13 meta */
   --text-base: 0.9375rem; /* 15 body (hamzaalabou) */
   --text-md: 1.0625rem; /* 17 lead */
@@ -75,7 +74,6 @@
   --leading-snug: 1.3;
   --leading-body: 1.65; /* 24.75px at 15px */
   --tracking-display: -0.02em;
-  --tracking-mono: 0.04em;
 
   --weight-regular: 400;
   --weight-medium: 500;

@@ -125,30 +125,86 @@
   line-height: 1.5;
 }
 
-.hero__toggle {
+/* ---- Top row: monogram left, time and location chip right ---- */
+.hero__top {
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-pill);
-  color: var(--white);
-  background: color-mix(in oklab, var(--black) 28%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--white) 18%, transparent);
-  transition: scale 150ms ease-out;
+  inset: var(--space-4) var(--space-4) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  pointer-events: none;
 }
 
-.hero__toggle:not(:disabled):active {
-  scale: 0.96;
+.hero__monogram {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  filter: drop-shadow(0 1px 6px color-mix(in oklab, var(--black) 22%, transparent));
+}
+
+/* Poster colors: a paper disc with charcoal letters. */
+.hero__monogram-disc {
+  fill: var(--paper);
+}
+
+.hero__monogram-mark {
+  fill: var(--charcoal);
+}
+
+/* Shared glass for the chip and the round controls: a dark blurred backing keeps white type readable at noon. */
+.hero__chip,
+.hero__round,
+.scene-menu__bar {
+  color: var(--white);
+  background: color-mix(in oklab, var(--black) 30%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--white) 18%, transparent);
+}
+
+.hero__chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hero__chip-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* ---- Round controls ---- */
+.hero__round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  transition:
+    scale var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.hero__round:active {
+  scale: 0.94;
 }
 
 @media (hover: hover) {
-  .hero__toggle:hover {
-    background: color-mix(in oklab, var(--black) 45%, transparent);
+  .hero__round:hover {
+    background-color: color-mix(in oklab, var(--black) 48%, transparent);
   }
 }
 
@@ -159,18 +215,165 @@
   clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
 }
 
-.hero__toggle[aria-pressed="true"] .hero__toggle-icon {
+.scene-menu__pause[aria-pressed="true"] .hero__toggle-icon {
   clip-path: polygon(10% 0, 100% 50%, 10% 100%);
 }
 
-.hero__card:not([data-scene="ready"]) .hero__toggle {
+/* ---- Scene menu: a round button that expands leftward into a bar along the bottom edge ---- */
+.scene-menu {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.scene-menu > * {
+  pointer-events: auto;
+}
+
+.hero__card:not([data-scene="ready"]) .scene-menu {
   display: none;
 }
 
+.scene-menu[data-open] .scene-menu__open {
+  visibility: hidden;
+}
+
+.scene-menu__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  scrollbar-width: none;
+  /* Open state; the closed state below clips it to the button's circle at the right end. */
+  clip-path: inset(0 round var(--radius-pill));
+  opacity: 1;
+  transition:
+    clip-path var(--dur-slow) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
+    display var(--dur-slow) allow-discrete;
+}
+
+.scene-menu__bar[hidden] {
+  display: none;
+  clip-path: inset(0 0 0 calc(100% - 3rem) round var(--radius-pill));
+  opacity: 0;
+}
+
+@starting-style {
+  .scene-menu__bar:not([hidden]) {
+    clip-path: inset(0 0 0 calc(100% - 3rem) round var(--radius-pill));
+    opacity: 0;
+  }
+}
+
+/* Inside the bar the round buttons sit on the bar's glass, not their own. */
+.scene-menu__bar .hero__round {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (hover: hover) {
+  .scene-menu__bar .hero__round:hover,
+  .scene-menu__option:hover {
+    background-color: color-mix(in oklab, var(--white) 14%, transparent);
+  }
+}
+
+.scene-menu__group {
+  display: flex;
+  gap: 2px;
+  padding-inline: var(--space-1);
+}
+
+.scene-menu__group + .scene-menu__group {
+  border-left: 1px solid color-mix(in oklab, var(--white) 20%, transparent);
+}
+
+.scene-menu__option {
+  height: 2.25rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--white) 86%, transparent);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out);
+}
+
+.scene-menu__option:active {
+  scale: 0.96;
+}
+
+.scene-menu__option[aria-pressed="true"],
+.scene-menu__option[aria-pressed="true"]:hover {
+  color: var(--charcoal);
+  background-color: var(--paper);
+}
+
+/* With reduced motion the scene holds one frame: no pause control, and the bar opens without a transition. */
 @media (prefers-reduced-motion: reduce) {
-  .hero__toggle {
+  .scene-menu__bar {
+    transition: none;
+  }
+}
+
+/* Phones: the two option groups stack, between the pause and close buttons, so nothing scrolls out of reach. */
+@media (max-width: 30rem) {
+  .scene-menu__bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    border-radius: var(--radius-lg);
+    clip-path: inset(0 round var(--radius-lg));
+  }
+
+  .scene-menu__bar[hidden] {
     display: none;
   }
+
+  .scene-menu__pause {
+    grid-row: 1 / 3;
+  }
+
+  .scene-menu__group {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+
+  .scene-menu__group + .scene-menu__group {
+    border-left: 0;
+    border-top: 1px solid color-mix(in oklab, var(--white) 20%, transparent);
+  }
+
+  .scene-menu__close {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
+  .scene-menu__option {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Keep the bio clear of the menu button in the bottom-right corner. */
+.hero__text {
+  padding-right: calc(var(--space-6) + 2.5rem);
 }
 
 @media (max-width: 40rem) {
@@ -181,5 +384,6 @@
 
   .hero__text {
     padding: var(--space-5);
+    padding-right: calc(var(--space-5) + 2.5rem);
   }
 }

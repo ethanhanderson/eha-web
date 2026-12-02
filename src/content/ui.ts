@@ -47,6 +47,26 @@ export const ui: UiCopy = {
     backToTop: "Back to top",
   },
   localTime: "local time",
+  sceneMenu: {
+    open: "Change the scene",
+    close: "Close and reset the scene",
+    label: "Scene",
+    timeGroup: "Time",
+    weatherGroup: "Weather",
+    // Seconds since midnight at the scene's place; December sunrise and sunset there are near 7:20 and 17:10.
+    times: [
+      { value: 7.5 * 3600, label: "Sunrise" },
+      { value: 12 * 3600, label: "Noon" },
+      { value: 17.25 * 3600, label: "Sunset" },
+      { value: 22 * 3600, label: "Night" },
+    ],
+    weathers: [
+      { value: "clear", label: "Clear" },
+      { value: "clouds", label: "Clouds" },
+      { value: "rain", label: "Rain" },
+      { value: "dust", label: "Dust" },
+    ],
+  },
   processLead:
     "AI agents build fast. I make sure every change is reviewed and tested before it ships.",
   contactLead:

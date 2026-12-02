@@ -1,6 +1,5 @@
 /* Entry stylesheet. Order: fonts, tokens, base, then one file per section/component. */
 @import "@fontsource-variable/inter";
-@import "@fontsource/ibm-plex-mono/400.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./hero.css";

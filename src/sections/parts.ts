@@ -16,11 +16,19 @@ export function sectionLabel(text: string, count?: number, id?: string): HTMLEle
 // Heroicons Micro (16px, solid) from the `heroicons` package. Vite inlines the SVG files at build time;
 // only the path data is read, and the elements are rebuilt with `svg()` so no markup is parsed (I8).
 const SOURCES = import.meta.glob<string>(
-  "../../node_modules/heroicons/16/solid/{arrow-up-right,arrow-up,envelope,document-duplicate,check}.svg",
+  "../../node_modules/heroicons/16/solid/{arrow-up-right,arrow-up,envelope,document-duplicate,check,adjustments-horizontal,x-mark,chevron-right}.svg",
   { query: "?raw", import: "default", eager: true },
 );
 
-type IconName = "arrow-up-right" | "arrow-up" | "envelope" | "document-duplicate" | "check";
+type IconName =
+  | "arrow-up-right"
+  | "arrow-up"
+  | "envelope"
+  | "document-duplicate"
+  | "check"
+  | "adjustments-horizontal"
+  | "x-mark"
+  | "chevron-right";
 
 interface IconPath {
   d: string;

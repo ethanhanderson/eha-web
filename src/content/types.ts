@@ -18,7 +18,7 @@ export interface DeviceShot {
   caption: string;
 }
 
-/** Status label shown as a mono evidence chip. */
+/** Status label shown as an evidence chip. */
 export type ProjectStatus = "Prototype" | "In development" | "Live";
 
 /** Evidence step in the brand's Built → Reviewed → Tested sequence. */
@@ -97,6 +97,8 @@ export interface UiCopy {
     string
   >;
   localTime: string;
+  /** Hero scene controls: the menu button, its groups, and the override presets. */
+  sceneMenu: SceneMenuCopy;
   /** One line under the process label. */
   processLead: string;
   /** One line under the contact label. */
@@ -112,4 +114,21 @@ export interface InterestGroup {
   id: string;
   title: string;
   items: readonly { name: string; note?: string }[];
+}
+
+/** One override preset in the hero scene menu. `value` is seconds since midnight or a weather name. */
+export interface ScenePreset<T> {
+  value: T;
+  label: string;
+}
+
+export interface SceneMenuCopy {
+  open: string;
+  close: string;
+  /** Accessible name of the menu bar. */
+  label: string;
+  timeGroup: string;
+  weatherGroup: string;
+  times: readonly ScenePreset<number>[];
+  weathers: readonly ScenePreset<"clear" | "clouds" | "rain" | "dust">[];
 }
