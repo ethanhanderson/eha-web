@@ -47,14 +47,34 @@ float wFbm(vec2 p) {
   for (int i = 0; i < 5; i++) { v += a * wNoise(p); p = p * 2.1 + 13.7; a *= 0.5; }
   return v;
 }
+// fbm that drops each octave once it is finer than a pixel (fw = noise units per pixel), so a grazing sky
+// plane fades to its average instead of aliasing into horizontal streaks. Octaves at their average still count.
+float wFbmAA(vec2 p, float fw) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    float keep = 1.0 - smoothstep(0.25, 0.6, fw);
+    v += a * mix(0.5, wNoise(p), keep);
+    p = p * 2.1 + 13.7;
+    fw *= 2.1;
+    a *= 0.5;
+  }
+  return v;
+}
 
 vec3 deckOver(vec3 c, vec3 dir) {
-  // A cloud deck 4.5 km above the camera, seen from below; it closes up toward the horizon.
-  vec2 p = dir.xz / max(dir.y, 0.02) * 4500.0 + drift;
-  float d = smoothstep(0.45, 0.75, wFbm(p / 2400.0)) * deck;
-  vec3 cloud = mix(deckShade, deckLit, wFbm(p / 900.0 + 3.0));
-  float fade = smoothstep(0.0, 0.08, dir.y);
-  return mix(c, cloud, min(1.0, d * fade + deck * 0.3 * (1.0 - fade)));
+  // A cloud deck 4.5 km above the camera, seen from below. The +0.12 bends the plane down like the Earth's
+  // curvature, so the deck does not run off to infinity at the horizon (that stretch is what read as streaks).
+  vec2 p = dir.xz / (max(dir.y, 0.0) + 0.12) * 4500.0 + drift;
+  // Keep noise coordinates small: large values lose float precision in the hash and band.
+  vec2 q = mod(p, 2400.0 * 97.0);
+  float px = length(fwidth(p));
+  float d = smoothstep(0.45, 0.75, wFbmAA(q / 2400.0, px / 2400.0)) * deck;
+  vec3 cloud = mix(deckShade, deckLit, wFbmAA(q / 900.0 + 3.0, px / 900.0));
+  // Near the horizon the deck reads as an even overcast band, like distant cloud seen edge-on.
+  float fade = smoothstep(0.0, 0.12, dir.y);
+  vec3 band = mix(deckShade, deckLit, 0.5);
+  return mix(c, mix(band, cloud, fade), min(1.0, d * fade + deck * 0.35 * (1.0 - fade)));
 }
 
 
@@ -84,7 +104,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   vec3 dir = normalize((cameraWorld * vec4(viewDir, 0.0)).xyz);
   // Night sky glow (airglow, scattered moonlight, far towns), which the clear-sky model leaves black.
   if (sky) c += glow * (0.3 + 0.7 * pow(1.0 - clamp(dir.y, 0.0, 1.0), 4.0));
-  if (deck > 0.0 && sky && dir.y > -0.02) c = deckOver(c, dir);
+  // Evaluated for every pixel (uniform control flow), so fwidth inside it is defined at the horizon edge.
+  vec3 decked = deckOver(c, dir);
+  if (deck > 0.0 && sky && dir.y > -0.02) c = decked;
   float dist = sky ? 1e7 : getViewZ(depth) / min(viewDir.z, -1e-3);
   if (rain > 0.0) c = mix(c, rainColor, shaftAlpha(cameraWorld[3].xyz, dir, dist));
   if (dust > 0.0) {
