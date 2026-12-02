@@ -297,6 +297,8 @@ class DesertMount {
     if (!world) return;
     const tod = this.controls.timeOfDay(this.liveTime(), this.elapsed);
     const weather = this.weather();
+    // A still frame (reduced motion) shows steady stars rather than one random moment of a twinkle.
+    world.twinkleAmount = this.reduced ? 0 : 1;
     world.update(siteInstant(this.visit, tod), weatherLook(weather), this.elapsed, this.grainSeed);
     const passes = still && world.volumetric ? SETTLE_FRAMES : 1;
     for (let i = 0; i < passes; i++) world.render();

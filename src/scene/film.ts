@@ -48,6 +48,11 @@ export class HalationEffect extends BloomEffect {
   set levels(value: number) {
     this.mipmapBlurPass.levels = value;
   }
+
+  /** 0 = day, 1 = night: halation fades to a faint warm halo so point-like stars keep their own color. */
+  setNight(night: number): void {
+    this.intensity = 0.12 * (1 - 0.85 * night);
+  }
 }
 
 const GRADE_FRAG = /* glsl */ `

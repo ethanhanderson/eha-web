@@ -179,9 +179,14 @@ export class World {
   update(date: Date, look: WeatherLook, t: number, grainSeed: number): void {
     this.look = look;
     const sunAltitude = this.atmosphere.update(date, look.dim);
+    this.sunAltitude = sunAltitude;
     const exposure = exposureFor(sunAltitude);
     this.renderer.toneMappingExposure = exposure;
     this.halation.setExposure(exposure);
+    // At night the exposure is pushed so far that every star would cross the halation threshold and turn
+    // orange; on film only the brightest points get a faint warm halo, so halation backs off after dusk.
+    this.halation.setNight(1 - Math.min(1, Math.max(0, (sunAltitude + 2) / 8)));
+    this.atmosphere.setTwinkle(t, this.twinkleAmount);
     this.grade.seed = grainSeed;
     this.atmosphere.measure(this.direct, this.sky);
     const driftX = WIND_X * t + this.variant.cloudX;
@@ -243,8 +248,17 @@ export class World {
 
   /** True while something on screen moves on its own (weather), so the loop renders at film rate. */
   get animating(): boolean {
-    return this.look.coverage > 0 || this.look.rain > 0 || this.look.dust > 0;
+    return this.look.coverage > 0 || this.look.rain > 0 || this.look.dust > 0 || this.starry;
   }
+
+  /** Stars are out (sun well below the horizon, sky mostly clear): they twinkle and wheel, so render at film rate. */
+  get starry(): boolean {
+    return this.sunAltitude < -6 && this.look.coverage < 0.6 && this.twinkleAmount > 0;
+  }
+
+  /** 0 holds the stars steady (reduced motion, paused); 1 lets them twinkle. */
+  twinkleAmount = 1;
+  private sunAltitude = 90;
 
   /** True while volumetric clouds draw; their temporal filter needs a few frames to settle. */
   get volumetric(): boolean {

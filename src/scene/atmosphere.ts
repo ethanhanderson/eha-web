@@ -3,6 +3,7 @@
 // Lighting is "light-source" style: the sun's transmitted color drives a shadow-casting directional light, the
 // sky's irradiance drives a light probe, and the aerial perspective effect adds transmittance and in-scatter
 // by depth. The moon gets its own (unshadowed) light; a faint night fill keeps a moonless basin readable.
+import { addTwinkle } from "./twinkle.ts";
 import {
   AerialPerspectiveEffect,
   getECIToECEFRotationMatrix,
@@ -76,11 +77,14 @@ export class Atmosphere {
   private stars: Points | null = null;
   private readonly starsMaterial = new StarsMaterial({
     background: true,
-    pointSize: 1.4,
-    intensity: 4,
+    pointSize: 1.6,
+    // Film at night sees more stars than the eye at dusk: brighter than the catalog's naked-eye scale.
+    intensity: 9,
   });
   private generator: PrecomputedTexturesGenerator | null = null;
   private readonly starsMatrix = new Matrix4();
+  /** Scintillation uniforms patched into the stars shader (see twinkle.ts). */
+  private readonly twinkle = addTwinkle(this.starsMaterial);
 
   constructor(camera: PerspectiveCamera, focus: Vector3) {
     this.aerial = new AerialPerspectiveEffect(camera, {
@@ -137,6 +141,11 @@ export class Atmosphere {
     if (data && !signal.aborted) {
       this.stars = new Points(new StarsGeometry(data), this.starsMaterial);
       this.stars.frustumCulled = false;
+      // Stars must not write depth: post effects treat a pixel at full depth as sky. Written at the far plane,
+      // star pixels read as "terrain at 100 km", so the aerial perspective reddened them and the night-sky glow
+      // skipped them (orange or dark dots). Depth testing still hides them behind the terrain.
+      this.starsMaterial.depthWrite = false;
+      this.stars.renderOrder = 1;
       this.stars.matrixAutoUpdate = false;
       this.group.add(this.stars);
     }
@@ -191,6 +200,15 @@ export class Atmosphere {
     this.moon.intensity = MOON_RELATIVE * phase * up * (1 - sunUp) * (1 - dim * 0.8);
     // Starlight and airglow: enough to read the skyline and the butte shapes on a moonless night.
     this.fill.intensity = 0.0025 * (1 - sunUp);
+  }
+
+  /**
+   * Drives twinkling: `seconds` is real time (scintillation runs at real speed even though the sky runs at 10×),
+   * `amount` 0..1 (0 holds the stars steady, e.g. for a reduced-motion still frame).
+   */
+  setTwinkle(seconds: number, amount: number): void {
+    this.twinkle.time.value = seconds;
+    this.twinkle.amount.value = amount;
   }
 
   private updateStars(date: Date): void {
