@@ -11,12 +11,12 @@ Stack: Vite+ (`vp`), vanilla TypeScript, plain CSS with custom-property tokens. 
 No header. Hero card (three.js desert, `src/scene/`) with name and bio under a progressive blur, a networking card,
 then a bento of case study tiles and interest carousels. Reuses `content`, `lib`, `CaseDialog`, `renderDevice`, `initCopy`, `initClock`.
 
-- `src/scene/cycle.ts` — `skyAt(seconds): SkyState`, `Weather`, `DAY_SECONDS`, `WEATHER_SECONDS` (pure)
-- `src/scene/desert.ts` — `mountDesert(host): Cleanup` (only entry to `src/scene/`)
+- `src/scene/` — photoreal Monument Valley: `cycle.ts` (pure clock, sun path, rare weather), `site.ts` (real lat/lon), `heightmap.ts` + `terrain*.ts` (baked AWS Terrain Tiles in `public/scene/`, built by `scripts/bake-terrain.mjs`), `atmosphere.ts` (Takram), `clouds.ts` (Takram, high tier), `plants*.ts` + `variant.ts` (per-visit seed and biome), `film.ts` (grade, halation, grain), `quality.ts` (tiers), `control.ts` (`scene:control` / `scene:state`, types in `src/lib/sceneEvents.ts`)
+- `src/scene/desert.ts` — `mountDesert(host): Cleanup` (only entry to `src/scene/`; dispatches `scene:frame`)
 - `src/sections/hero.ts` — `renderHero(profile, ui)`; `network.ts` — `renderNetwork(profile, ui)`; `bento.ts` — `renderBento(studies, interests, ui)`
 - `src/interactions/marquee.ts` — `initMarquee(root)`; `src/content/interests.ts` — `interests: InterestGroup[]`
-- Data flow: content -> hero/network/bento; app -> scene : HTMLElement host; scene.desert -> scene.cycle : seconds -> SkyState
-- Tests: `test/cycle.test.ts`
+- Data flow: content -> hero/network/bento; app -> scene : HTMLElement host; scene -> ambient : scene:frame; menu <-> scene : scene:control / scene:state
+- Tests: `test/cycle.test.ts`, `test/desert.test.ts`
 
 ## Capabilities
 
