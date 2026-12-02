@@ -4,15 +4,15 @@ import { h, svg } from "../lib/dom.ts";
 import { icon } from "./parts.ts";
 import { SECTION_IDS } from "./ids.ts";
 
-// Skills and photos as an Apple-style bento: each tile shows its tools a different way, with a run-in caption
+// Skills and photos as an Apple-style bento: each tile shows its tools as pills or apps, with a run-in caption
 // (bold title, then the list) at the top left, as on the Mac Studio and MacBook Air pages.
 
-type Treatment = "icons" | "chips" | "home";
+type Treatment = "pills" | "home";
 
-/** How each group is drawn; a group without an entry falls back to chips. */
+/** How each group is drawn; a group without an entry gets pills. */
 const TREATMENT: Readonly<Record<string, Treatment>> = {
-  frontend: "icons",
-  backend: "chips",
+  frontend: "pills",
+  backend: "pills",
   mobile: "home",
 };
 
@@ -36,45 +36,37 @@ function mark(item: SkillItem, cls: string): SVGElement | null {
   return item.icon ? icon(item.icon, `icon ${cls}`) : null;
 }
 
-/** Run-in caption: "Front end. Next.js, Vue.js, and React." The tool names are also the tile's text alternative. */
-function caption(group: InterestGroup): HTMLElement {
+/**
+ * Caption at the tile's top left. With `withList`, a run-in list follows the bold title ("Mobile. Swift, SwiftUI,
+ * and Xcode."), which is the text alternative for art that is hidden from assistive tech.
+ */
+function caption(group: InterestGroup, withList: boolean): HTMLElement {
   return h(
     "p",
     { class: "skill__caption" },
     h("strong", { class: "skill__title", id: `skills-${group.id}` }, `${group.title}.`),
-    ` ${list.format(group.items.map((i) => i.name))}.`,
+    withList ? ` ${list.format(group.items.map((i) => i.name))}.` : null,
   );
 }
 
-/** Icons: each tool as an app icon (logo on a tinted rounded square) in a loose grid. */
-function icons(group: InterestGroup): HTMLElement {
+/**
+ * Pills: one centered pill per tool, an app icon (logo on a dark rounded square) then the name, stacked like
+ * Siri's suggestion list. The pills keep their natural widths, so the stack has a ragged, centered edge.
+ */
+function pills(group: InterestGroup): HTMLElement {
   return h(
-    "div",
-    { class: "skill__icons", "aria-hidden": "true" },
+    "ul",
+    { class: "skill__pills", role: "list" },
     ...group.items.map((item) =>
       h(
-        "span",
-        { class: "app-icon", title: item.name, style: brand(item) },
-        mark(item, "app-icon__mark"),
-      ),
-    ),
-  );
-}
-
-/** Chips: small logo chips in rows of two; every other row is offset, like brickwork. */
-function chips(group: InterestGroup): HTMLElement {
-  const rows: SkillItem[][] = [];
-  for (let i = 0; i < group.items.length; i += 2) rows.push(group.items.slice(i, i + 2));
-  return h(
-    "div",
-    { class: "skill__rows", "aria-hidden": "true" },
-    ...rows.map((row, r) =>
-      h(
-        "div",
-        { class: "skill__row", "data-offset": r % 2 ? "" : undefined },
-        ...row.map((item) =>
-          h("span", { class: "chip", style: brand(item) }, mark(item, "chip__logo"), item.name),
+        "li",
+        { class: "pill", style: brand(item) },
+        h(
+          "span",
+          { class: "app-icon app-icon--pill", "aria-hidden": "true" },
+          mark(item, "app-icon__mark"),
         ),
+        item.name,
       ),
     ),
   );
@@ -110,9 +102,8 @@ function home(group: InterestGroup): HTMLElement {
 }
 
 function skillTile(group: InterestGroup): HTMLElement {
-  const treatment = TREATMENT[group.id] ?? "chips";
-  const art =
-    treatment === "icons" ? icons(group) : treatment === "home" ? home(group) : chips(group);
+  const treatment = TREATMENT[group.id] ?? "pills";
+  const art = treatment === "home" ? home(group) : pills(group);
   return h(
     "li",
     {
@@ -120,7 +111,7 @@ function skillTile(group: InterestGroup): HTMLElement {
       role: "group",
       "aria-labelledby": `skills-${group.id}`,
     },
-    caption(group),
+    caption(group, treatment === "home"),
     art,
   );
 }
@@ -222,8 +213,8 @@ function photoTile(set: PhotoSet, ui: UiCopy): HTMLElement {
 }
 
 /**
- * Skills section: a large headline, then a bento of one tile per tool group, each drawn a different way (app
- * icons, offset chip rows, a phone home screen), then the photo highlights.
+ * Skills section: a large headline, then a bento of one tile per tool group (a stack of app-icon pills, or the
+ * phone home screen for mobile), then the photo highlights.
  * Ensures: <section id="skills">; group tiles in content order, then the photos.
  */
 export function renderSkills(
