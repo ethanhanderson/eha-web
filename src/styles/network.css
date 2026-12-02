@@ -1,0 +1,112 @@
+/* Contact card directly under the hero: email + copy on the left, profile links on the right. */
+.network {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.network__email {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.network__address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+}
+
+@media (hover: hover) {
+  .network__address:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+}
+
+.network__copy,
+.network__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  transition: scale 150ms ease-out;
+}
+
+.network__copy {
+  padding: 0 var(--space-3) 0 0.625rem;
+  color: var(--fg-muted);
+  background: var(--bg-sunken);
+}
+
+.network__link {
+  padding: 0 0.625rem 0 var(--space-3);
+  color: var(--fg);
+  background: var(--bg-sunken);
+}
+
+.network__copy:not(:disabled):active,
+.network__link:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .network__copy:hover,
+  .network__link:hover {
+    color: var(--fg);
+    background: color-mix(in oklab, var(--bg-sunken) 70%, var(--line-strong));
+  }
+}
+
+.network__links {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (pointer: coarse) {
+  .network__copy::after,
+  .network__link::after {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
+  }
+}
+
+/* Phones: the email row and the links stack, each still one line. */
+@media (max-width: 30rem) {
+  .network {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-3);
+  }
+
+  .network__email {
+    justify-content: space-between;
+    padding-left: var(--space-2);
+  }
+
+  .network__links li {
+    flex: 1;
+  }
+
+  .network__link {
+    justify-content: center;
+    width: 100%;
+  }
+}

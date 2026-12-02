@@ -1,4 +1,46 @@
 import type { InterestGroup } from "./types.ts";
 
-// Waiting on Ethan's list (asked 2026-12-01). Empty until then, so the bento renders case studies only.
-export const interests: readonly InterestGroup[] = [];
+// Sources (I7): ehadev.com (Interests list and the three tool groups) and the capabilities README
+// (07-Capabilities-Format/README-profile-updated.md, "Interests"). Nothing here is invented.
+export const interests: readonly InterestGroup[] = [
+  {
+    id: "interests",
+    title: "Interests",
+    items: [
+      { name: "Front end" },
+      { name: "Back end" },
+      { name: "Relational databases" },
+      { name: "Application design" },
+      { name: "UI design" },
+      { name: "UX design" },
+      { name: "Native apps" },
+      { name: "Verifiable AI coding" },
+      { name: "Church production tools" },
+    ],
+  },
+  {
+    id: "frontend",
+    title: "Front end",
+    items: ["Next.js", "Vue.js", "React", "shadcn/ui", "Tailwind CSS", "Vercel", "Cursor"].map(
+      (name) => ({ name }),
+    ),
+  },
+  {
+    id: "backend",
+    title: "Back end",
+    items: [
+      "Node.js",
+      "Express.js",
+      "Supabase",
+      "PostgreSQL",
+      "MongoDB",
+      "Postman",
+      "Better Auth",
+    ].map((name) => ({ name })),
+  },
+  {
+    id: "mobile",
+    title: "Mobile",
+    items: ["Swift", "SwiftUI", "Xcode", "Expo", "React Native"].map((name) => ({ name })),
+  },
+];

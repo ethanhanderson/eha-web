@@ -1,19 +1,16 @@
 import "./styles/index.css";
 import { profile } from "./content/profile.ts";
 import { caseStudies } from "./content/caseStudies.ts";
+import { interests } from "./content/interests.ts";
 import { ui } from "./content/ui.ts";
-import { renderHeader } from "./sections/header.ts";
-import { renderIntro } from "./sections/intro.ts";
-import { renderWork } from "./sections/work.ts";
-import { renderProcess } from "./sections/process.ts";
-import { renderAbout } from "./sections/about.ts";
-import { renderContact } from "./sections/contact.ts";
+import { renderHero } from "./sections/hero.ts";
+import { renderNetwork } from "./sections/network.ts";
+import { renderBento } from "./sections/bento.ts";
 import { CaseDialog } from "./components/caseDialog.ts";
-import { mountShader } from "./shader/mount.ts";
 import { initClock } from "./interactions/clock.ts";
 import { initCopy } from "./interactions/copyEmail.ts";
-import { initReveal } from "./interactions/reveal.ts";
-import { initScrollSpy } from "./interactions/scrollSpy.ts";
+import { initEnter } from "./interactions/enter.ts";
+import { initMarquee } from "./interactions/marquee.ts";
 
 // Composition root: builds the page from content, then wires behavior. No copy lives here (I1).
 const app = document.querySelector<HTMLElement>("#app");
@@ -21,14 +18,15 @@ if (!app) throw new Error("#app missing from index.html");
 
 const main = document.createElement("main");
 main.id = "main";
-main.tabIndex = -1;
 main.append(
-  renderIntro(profile, ui),
-  renderWork(caseStudies, ui),
-  renderProcess(ui),
-  renderAbout(profile, ui),
+  renderHero(profile, ui),
+  renderNetwork(profile, ui),
+  renderBento(caseStudies, interests, ui),
 );
-app.append(renderHeader(profile, ui), main, renderContact(profile, ui));
+const footer = document.createElement("footer");
+footer.className = "colophon";
+footer.textContent = ui.colophon;
+app.append(main, footer);
 
 // Each behavior is isolated: one failure must not stop the others.
 const run = (name: string, fn: () => unknown): void => {
@@ -39,13 +37,20 @@ const run = (name: string, fn: () => unknown): void => {
   }
 };
 
+run("enter", () => initEnter(app));
 run("dialog", () => new CaseDialog(app, caseStudies, ui).bind(app));
-run("shader", () => {
-  const host = app.querySelector<HTMLElement>("[data-shader]");
-  if (host) mountShader(host);
-});
 run("clock", () => initClock(app, profile.timeZone));
 run("copy", () => initCopy(app));
-run("reveal", () => initReveal(app));
-run("scrollSpy", () => initScrollSpy(app));
+run("marquee", () => initMarquee(app));
+// three.js loads in its own chunk so the text and layout paint first.
+run("scene", () => {
+  const host = app.querySelector<HTMLElement>("[data-scene]");
+  if (!host) return;
+  void import("./scene/desert.ts")
+    .then(({ mountDesert }) => mountDesert(host))
+    .catch((error: unknown) => {
+      host.dataset.scene = "static";
+      console.error("[init] scene failed", error);
+    });
+});
 document.documentElement.classList.remove("no-js");

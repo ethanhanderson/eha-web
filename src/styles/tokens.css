@@ -49,8 +49,15 @@
   --tint-amber: color-mix(in oklab, var(--amber) 16%, var(--paper-2));
   --status-live: #2f9e6b;
 
+  /* Painted fallback for the desert hero while three.js loads or when WebGL is missing. */
+  --scene-sky: #8fc3e8;
+  --scene-haze: #f3d9b1;
+  --scene-sand: #e7b989;
+  --scene-sand-deep: #d99a6c;
+
   /* ---- Type ---- */
-  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-display:
+    "Inter Variable", "Inter", system-ui, sans-serif; /* one family keeps the type simple */
   --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
 

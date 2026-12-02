@@ -16,7 +16,7 @@ export const profile: Profile = {
   ],
   email: "ethan@ehadev.com",
   links: [
+    { label: "X", href: "https://x.com/eha_dev" },
     { label: "GitHub", href: "https://github.com/ethanhanderson" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/ehadev" },
   ],
 };

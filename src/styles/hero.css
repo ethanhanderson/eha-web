@@ -1,0 +1,158 @@
+/* Hero card: the desert fills it; a progressive blur at the bottom carries the name and bio. */
+.hero__card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 27rem;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  color: var(--white);
+  /* Painted fallback and the color under the canvas while three.js loads. */
+  background: linear-gradient(
+    180deg,
+    var(--scene-sky) 0%,
+    var(--scene-haze) 58%,
+    var(--scene-sand) 60%,
+    var(--scene-sand-deep) 100%
+  );
+  box-shadow: var(--shadow-md);
+}
+
+.hero__card canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.hero__card[data-scene="ready"] canvas {
+  opacity: 1;
+}
+
+/* Five layers, each blurring more and masked to a lower band: blur rises smoothly toward the bottom edge. */
+.hero__blur {
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero__blur span {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(calc(1px * var(--n) * var(--n)));
+  -webkit-backdrop-filter: blur(calc(1px * var(--n) * var(--n)));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc((var(--n) - 1) * 18%),
+    black calc(var(--n) * 18%)
+  );
+}
+
+/* A soft dark wash under the text keeps white type above 4.5:1 at every time of day. */
+.hero__blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--black) 48%, transparent)
+  );
+}
+
+.hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6);
+  text-shadow: 0 1px 2px color-mix(in oklab, var(--black) 30%, transparent);
+}
+
+.hero__name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
+}
+
+.hero__role {
+  font-size: var(--text-sm);
+  color: color-mix(in oklab, var(--white) 82%, transparent);
+}
+
+.hero__time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero__bio {
+  max-width: 44ch;
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.hero__toggle {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  color: var(--white);
+  background: color-mix(in oklab, var(--black) 28%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--white) 18%, transparent);
+  transition: scale 150ms ease-out;
+}
+
+.hero__toggle:not(:disabled):active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .hero__toggle:hover {
+    background: color-mix(in oklab, var(--black) 45%, transparent);
+  }
+}
+
+.hero__toggle-icon {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+
+.hero__toggle[aria-pressed="true"] .hero__toggle-icon {
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+
+.hero__card:not([data-scene="ready"]) .hero__toggle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero__card {
+    min-height: 26rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .hero__text {
+    padding: var(--space-5);
+  }
+}
