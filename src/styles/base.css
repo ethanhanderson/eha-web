@@ -1,0 +1,79 @@
+/* Element defaults on top of Preflight (https://tailwindcss.com/docs/preflight), and the dark-mode variant.
+   Reads semantic tokens only (I4). */
+
+/* dark: matches the tokens' dark block exactly: the system scheme decides, and data-theme="light" on <html> opts
+   out (https://tailwindcss.com/docs/dark-mode). Colors flip through the semantic tokens, so the markup rarely needs
+   dark:; the variant exists so a one-off dark value stays in the same rule. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Reserve the scrollbar's space even while the drawer locks scroll, so nothing shifts sideways. */
+    scrollbar-gutter: stable;
+    background: var(--bg);
+    color: var(--fg);
+    hanging-punctuation: first last;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-optical-sizing: auto;
+    background: var(--bg);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--selection);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  /* Headings balance their lines; a text-* wrap utility on the element still wins. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Reduced motion (I3): movement, scale, and blur stop; state changes still cross-fade on opacity. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-property: opacity !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}

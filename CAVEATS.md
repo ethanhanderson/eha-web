@@ -1,0 +1,20 @@
+# CAVEATS
+
+- C1 — I1 is only partly checked: the verifier flags 3-word capitalized literals in sections/components, not shorter copy. Waits for a lint rule if copy drift shows up.
+- C2 — I7 (no invented facts) is prose only; it needs a human read of `caseStudies.ts` against the worksheet.
+- C3 — Church Presenter captures are upscaled 1.33x into the Studio Display bezel, so small text is slightly soft. Sunday Manager screens were captured at 1512x982 pt from the live app with the signed-in email blurred.
+- C8 — No Playwright e2e test. The 375px overflow, reduced-motion still frame, pause control, drawer (open, Esc, focus return, hash, scroll lock), and shader fallback were checked by hand with agent-browser (1280px and 375px, light and dark).
+- C10 — The brief named `@paper-design/shaders-react`. The site has no UI framework (REPO_MAP structural constraint), so it uses the vanilla core `@paper-design/shaders` that the React package wraps, pinned to 0.0.82 (0.0.83 and 0.0.84 were under two days old on 2026-12-02).
+- C11 — `mountFields` maps shader params to uniforms by hand (copied from the shapes in the package's `.d.ts`); a package upgrade can rename uniforms. The bento test checks tokens, not the shader output.
+- C12 — In dark mode the seafoam and violet cards keep their poster fills (bright cards on a dark page), by choice, so the brand fields read the same in both schemes.
+- C13 — The statement pill offset (the `align-*` class on `[data-swap-badge]`) was tuned by measuring in Chrome, because the icon sets the inline-flex baseline. Another engine may place the pills a pixel or two off.
+- C14 — Device mockup OS chrome (macOS menu bar, Safari window, Windows taskbar and icons) is drawn, not official assets; the Windows icons are approximations. The Sonoma wallpaper came from this Mac's system folder, not a download. The Bloom wallpaper is 2100px wide and is upscaled in the Studio Display shot.
+- C15 — The drawer uses `history.replaceState` for `#work/<id>`, so the browser Back button does not close it (it leaves the page as usual).
+- C16 — Case study text was trimmed (2026-12-02, Ethan's request) so facts, the stack, and the status are not restated: repeated process openers and "self-directed" closers were cut from two studies, and stack lists were cut from paragraphs. Nothing was added (I7). `title` in `caseStudies.ts` is no longer shown anywhere.
+- C17 — 200% zoom was checked by emulating a 640px viewport in Chrome, not by real browser zoom or pinch-zoom on a device.
+- C18 — The Safari drawer jump fix (`overflow: clip` on the dialog) was confirmed by its mechanism in Chrome (the dialog can no longer be scrolled mid-slide) and from Ethan's screen recording, not re-recorded in Safari: Safari automation needs "Allow Remote Automation", which is Ethan's setting.
+- C19 — No on-page pause control (removed at Ethan's request, 2026-12-02). WCAG 2.2.2 asks for one when content moves for more than 5 seconds; here the reduced-motion setting is the only control. The motion is slow and decorative, and it stops off screen and in hidden tabs.
+- C20 — Tailwind breakpoints are min-width, so at exactly 480px and 640px the layout takes the wider form; the CSS before the Tailwind rebuild switched one pixel later. Every other width was pixel-identical in the rebuild check.
+- C21 — No linter catches two utilities for one property in one class list (for example `w-auto` with `size-full`); Tailwind's output order decides which wins. The rebuild was checked by pixel comparison against the previous commit, not by a lint rule. `renderDevice` keeps its defaults out of the class list when a caller passes sizing.
+- C22 — Fixed 2026-12-04: the copy result shows as a Sonner toast (pill, bottom center), so phones see it too. The success path was checked with `document.execCommand` stubbed to succeed; headless Chrome fails a real copy, so the error toast was seen as is.
+- C23 — The copy button falls back to `document.execCommand("copy")` when `navigator.clipboard` is missing, which is the case on plain http (the tailnet dev server). That command is deprecated; it works in current browsers and runs inside the click.

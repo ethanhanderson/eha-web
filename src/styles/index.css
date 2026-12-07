@@ -1,0 +1,10 @@
+/* Entry stylesheet (https://tailwindcss.com/docs/installation/using-vite). Tailwind with Preflight, scanning src/
+   for class names; then the brand theme, element defaults (@layer base), and the few component styles Tailwind's
+   utilities cannot express (@layer components). Everything else is utility classes in the TypeScript templates. */
+@import "tailwindcss" source("../");
+@import "tw-animate-css"; /* shadcn component enter/exit animations */
+@import "shadcn/tailwind.css"; /* shadcn component variants (data-*, cn-font-heading) */
+@import "@fontsource-variable/inter/opsz.css"; /* wght + opsz: large sizes get the Display cut */
+@import "./tokens.css";
+@import "./base.css";
+@import "./custom.css";

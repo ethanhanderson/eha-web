@@ -1,0 +1,99 @@
+/* The only component CSS: things Tailwind's utilities cannot express, each with the reason. Reads tokens only (I4).
+   Keyed by data attributes the templates set, not by class names. */
+
+@layer components {
+  /* Load entrance hold: first-screen elements stay hidden until Motion starts (initEnter removes the class), and
+     show anyway after 1.5s if script never runs. A keyframe fallback has no utility. */
+  .enter-pending [data-enter] {
+    opacity: 0;
+    animation: enter-fallback 0s linear 1.5s forwards;
+  }
+
+  @keyframes enter-fallback {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Shader fields: the painted fallback under the WebGL canvas (several layered gradients per field, too long and
+     too field-specific for arbitrary values), and the canvas fade-in once the shader is ready. The canvas is
+     created by the Paper shaders library, so it cannot carry classes. */
+  [data-field] {
+    background: var(--field-fallback, var(--surface));
+  }
+
+  [data-field] > canvas {
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+
+  [data-field][data-field-state="ready"] > canvas {
+    opacity: 1;
+  }
+
+  [data-field="hero"] {
+    --field-fallback:
+      radial-gradient(120% 90% at 92% 8%, var(--color-cyan) 0%, transparent 45%),
+      radial-gradient(90% 80% at 70% 40%, var(--color-violet) 0%, transparent 70%),
+      linear-gradient(160deg, var(--color-cobalt) 30%, var(--color-cobalt-deep) 100%);
+  }
+
+  [data-field="grain"] {
+    --field-fallback:
+      radial-gradient(80% 120% at 100% 0%, var(--color-cobalt) 0%, transparent 60%),
+      radial-gradient(70% 90% at 85% 30%, var(--color-cyan) 0%, transparent 70%),
+      var(--color-violet);
+  }
+
+  [data-field="dither"] {
+    --field-fallback:
+      radial-gradient(90% 60% at 50% 105%, var(--color-cyan) 0%, transparent 70%),
+      var(--card-charcoal);
+  }
+
+  [data-field="meadow"] {
+    --field-fallback:
+      radial-gradient(90% 80% at 85% 10%, var(--color-cyan) 0%, transparent 60%),
+      radial-gradient(80% 70% at 15% 90%, var(--color-paper) 0%, transparent 70%),
+      var(--color-seafoam);
+  }
+
+  /* On a case study card the field fades toward the text corner, so the text always sits on the solid fill. */
+  [data-mask="corner"] {
+    mask-image: radial-gradient(130% 120% at 100% 100%, black 35%, transparent 75%);
+  }
+
+  /* Statement badges: the colored Nucleo Glass icons read their colors from --nc-* custom properties (a third-party
+     icon set's API), set per fill. Each pair is 3:1 or more against its fill (DESIGN.md "Statement badges"). */
+  [data-face] {
+    --nc-gradient-2-color-1: color-mix(in oklab, var(--color-white) 70%, transparent);
+    --nc-gradient-2-color-2: color-mix(in oklab, var(--color-white) 40%, transparent);
+    --nc-light: var(--color-white);
+  }
+
+  [data-face="cobalt"] {
+    --nc-gradient-1-color-1: var(--color-cyan);
+    --nc-gradient-1-color-2: var(--color-seafoam);
+  }
+
+  [data-face="seafoam"] {
+    --nc-gradient-1-color-1: var(--color-cobalt);
+    --nc-gradient-1-color-2: var(--color-cobalt-deep);
+    --nc-gradient-2-color-1: color-mix(in oklab, var(--color-white) 75%, transparent);
+    --nc-gradient-2-color-2: color-mix(in oklab, var(--color-white) 45%, transparent);
+  }
+
+  [data-face="violet"] {
+    --nc-gradient-1-color-1: var(--color-cyan);
+    --nc-gradient-1-color-2: var(--color-seafoam);
+  }
+
+  /* Place chips: the glass layer is white by default, which reads at 1.4:1 on seafoam. On the seafoam chip the
+     glass turns cobalt, so the marker keeps 3:1 or more against its fill. */
+  [data-chip-icon][data-face="seafoam"] {
+    --nc-gradient-1-color-1: var(--color-cobalt-deep);
+    --nc-gradient-1-color-2: var(--color-charcoal);
+    --nc-gradient-2-color-1: color-mix(in oklab, var(--color-cobalt) 92%, transparent);
+    --nc-gradient-2-color-2: color-mix(in oklab, var(--color-cobalt-deep) 80%, transparent);
+  }
+}
