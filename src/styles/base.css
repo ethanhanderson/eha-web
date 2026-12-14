@@ -12,8 +12,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + var(--space-6));
   background: var(--bg);
   color: var(--fg);
   hanging-punctuation: first last;
@@ -110,27 +108,22 @@ ol {
   color: var(--fg-muted);
 }
 
-/* ---- Page frame: one fixed-width column ---- */
+/* ---- Page frame: one viewport, the scene card centered in it, the terrain credit under it ---- */
 #app {
-  width: 100%;
-  max-width: calc(var(--column) + var(--gutter) * 2);
-  margin-inline: auto;
-  padding-inline: max(var(--gutter), env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
 }
 
 main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tile-gap);
-  padding-top: var(--space-6);
+  display: grid;
+  place-items: center;
+  padding-top: max(var(--space-6), env(safe-area-inset-top));
 }
 
-/* The hero and the contact bar read as one unit, a tile gap apart; each section below starts a new group. */
-main > .section {
-  margin-top: calc(var(--section-gap) - var(--tile-gap));
-}
-
-/* Hold the first-screen elements until the Motion entrance starts; reveal them anyway if script never runs. */
+/* Hold the card until the Motion entrance starts; reveal it anyway if script never runs. */
 .enter-pending [data-enter] {
   opacity: 0;
   animation: enter-fallback 0s linear 1.5s forwards;
@@ -143,168 +136,14 @@ main > .section {
 }
 
 .colophon {
-  padding-block: var(--space-12) calc(var(--space-10) + env(safe-area-inset-bottom));
+  padding-block: var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
   font-size: var(--text-xs);
   color: var(--fg-faint);
+  text-align: center;
 }
 
 .colophon__credit {
-  display: block;
-  margin-top: var(--space-1);
   font-size: inherit;
-}
-
-.section {
-  position: relative;
-}
-
-/* ---- Skip link: the first focusable element, visible only on focus ---- */
-.skip-link {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  z-index: 20;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--fg);
-  color: var(--bg);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  translate: 0 -200%;
-}
-
-.skip-link:focus-visible {
-  translate: 0 0;
-}
-
-main:focus {
-  outline: none;
-}
-
-/* Forced-colors mode drops box-shadow rings, so these surfaces keep a transparent border that the mode draws. */
-.work-card__frame,
-.case-dialog__sheet,
-.case-dialog__close {
-  border: 1px solid transparent;
-}
-
-/* ---- Section label: "work / 03" ---- */
-.label {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-5);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-regular);
-  line-height: 1;
-  color: var(--fg-faint);
-  text-transform: lowercase;
-}
-
-.label__text {
-  color: var(--fg-muted);
-}
-
-.label__count {
-  font-variant-numeric: tabular-nums;
-}
-
-.section__lead {
-  margin-bottom: var(--space-6);
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  max-width: 46ch;
-}
-
-.prose {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  color: var(--fg-muted);
-  max-width: 37.5rem;
-}
-
-/* ---- Reveal on scroll (I3: shown at once under reduced motion) ---- */
-html:not(.no-js) [data-reveal] {
-  opacity: 0;
-  translate: 0 12px;
-  filter: blur(4px);
-  transition-property: opacity, filter, translate;
-  transition-duration: 300ms;
-  transition-timing-function: ease-out;
-  transition-delay: calc(var(--i, 0) * var(--stagger));
-}
-
-html:not(.no-js) [data-reveal].is-in {
-  opacity: 1;
-  translate: 0 0;
-  filter: none;
-}
-
-/* ---- Buttons ---- */
-.button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 2.25rem;
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: 1;
-  white-space: nowrap;
-  transition: scale 150ms ease-out;
-}
-
-/* Icon side padding equals the vertical inset so the icon sits optically centered. */
-.button:has(> .icon:first-child),
-.button:has(> .copy__icons:first-child) {
-  padding: 0 var(--space-4) 0 0.625rem;
-}
-
-.button:has(> .icon:last-child) {
-  padding: 0 0.625rem 0 var(--space-4);
-}
-
-/* Touch target of at least 48px on coarse pointers, without changing the visual size. */
-@media (pointer: coarse) {
-  .button::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 3rem);
-    height: max(100%, 3rem);
-    translate: -50% -50%;
-  }
-}
-
-.button:not(:disabled):active {
-  scale: 0.96;
-}
-
-.button--primary {
-  background: var(--fg);
-  color: var(--bg);
-  box-shadow: var(--shadow-sm);
-}
-
-@media (hover: hover) {
-  .button--primary:hover {
-    background: color-mix(in oklab, var(--fg) 84%, var(--accent));
-  }
-}
-
-.button--ghost {
-  color: var(--fg-muted);
-}
-
-@media (hover: hover) {
-  .button--ghost:hover {
-    color: var(--fg);
-    background: var(--bg-sunken);
-  }
 }
 
 .icon {
@@ -315,58 +154,9 @@ html:not(.no-js) [data-reveal].is-in {
   stroke-width: var(--icon-stroke, 1.5);
 }
 
-/* Copy button: the icon morphs from copy to check. */
-.copy__icons {
-  display: inline-grid;
-  width: 1rem;
-  height: 1rem;
-}
-
-.copy__icon {
-  grid-area: 1 / 1;
-  transition-property: opacity, scale, filter;
-  transition-duration: 300ms;
-  transition-timing-function: var(--ease-icon);
-}
-
-.copy__icon--done {
-  opacity: 0;
-  scale: 0.25;
-  filter: blur(4px);
-  color: var(--status-live);
-}
-
-.copy[data-state="copied"] .copy__icon--idle {
-  opacity: 0;
-  scale: 0.25;
-  filter: blur(4px);
-}
-
-.copy[data-state="copied"] .copy__icon--done {
-  opacity: 1;
-  scale: 1;
-  filter: none;
-}
-
-.link-arrow {
-  color: var(--fg);
-  font-weight: var(--weight-medium);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
-
-@media (hover: hover) {
-  .link-arrow:hover {
-    text-decoration-color: currentColor;
-  }
-}
-
-/* Phones: body text is at least 16px; desktop steps down to the 15px reference size. */
+/* Phones: text is at least 16px; desktop steps down to the 15px reference size. */
 @media (max-width: 40rem) {
   :root {
-    --section-gap: var(--space-16);
     --text-base: 1rem;
     --text-sm: 0.9375rem;
     --text-md: 1.125rem;
@@ -375,10 +165,6 @@ html:not(.no-js) [data-reveal].is-in {
 
 /* ---- Reduced motion (I3) ---- */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   /* Movement, scale and blur stop; state changes still cross-fade on opacity. */
   *,
   *::before,
@@ -387,11 +173,5 @@ html:not(.no-js) [data-reveal].is-in {
     animation-iteration-count: 1 !important;
     transition-property: opacity !important;
     transition-delay: 0ms !important;
-  }
-
-  html:not(.no-js) [data-reveal] {
-    opacity: 1;
-    translate: none;
-    filter: none;
   }
 }

@@ -1,7 +1,5 @@
 # CAVEATS
 
-- C1 — I1 is only partly checked: the verifier flags 3-word capitalized literals in sections/components, not shorter copy. Waits for a lint rule if copy drift shows up.
-- C2 — I7 (no invented facts) is prose only; it needs a human read of `caseStudies.ts` against the worksheet.
-- C3 — Church Presenter captures are upscaled 1.33x into the Studio Display bezel, so small text is slightly soft. Sunday Manager screens were captured at 1512x982 pt from the live app with the signed-in email blurred.
-- C8 — The planned Playwright e2e test (dialog history, focus, 390px overflow, reduced motion) is not written; these were checked by hand in a browser. Playwright is not installed on this Mac.
-- C9 — Review nits left as is: `CaseDialog` cleanup does not unwind a pushed history entry (cleanup only runs on teardown); the dialog exit fallback (400ms) is not read from `--dur-base`; `initClock` throws on an invalid time zone (the value is a constant).
+- C1 — I1 is only partly checked: the verifier flags 3-word capitalized literals in sections/components, not shorter copy.
+- C8 — There is no Playwright e2e test (reduced motion, expand and collapse, viewport fit). These were checked by hand in a browser. Playwright is not installed on this Mac.
+- C10 — `src/icons/nucleo.ts` is generated and still holds icons that the page no longer uses. Regenerate it with only the used names if bundle size matters.

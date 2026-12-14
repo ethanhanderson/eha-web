@@ -65,7 +65,7 @@ function pageSiblings(section: HTMLElement): HTMLElement[] {
 /**
  * Scene explorer. The maximize button expands the hero card with Motion into a card that fills most of the viewport
  * (a FLIP: the card jumps to its expanded layout, then a uniform scale and a clip carry it from its old box, so the
- * scene is never stretched). The name and bio slip away toward the bottom-left corner and the preview panel rises at
+ * scene is never stretched). The preview panel rises at
  * the bottom. A preview card sends one `scene:control` change; the scene eases every change over the same duration.
  * Collapsing (the minimize button or Escape) releases every override, plays the motion in reverse, and returns focus.
  * Requires: the explorer markup from `renderHero`, inside the `[data-scene]` host.
@@ -99,7 +99,7 @@ export function initSceneMenu(root: HTMLElement): Cleanup {
   };
 
   const overlays = (): HTMLElement[] => [
-    ...card.querySelectorAll<HTMLElement>(".hero__top, .hero__expand, .scene-panel__controls"),
+    ...card.querySelectorAll<HTMLElement>(".hero__expand, .scene-panel__controls"),
   ];
 
   const animateOpen = (from: DOMRect, radius: number): void => {

@@ -1,53 +1,6 @@
-import type { Profile, UiCopy } from "../content/types.ts";
-import { h, svg } from "../lib/dom.ts";
+import type { UiCopy } from "../content/types.ts";
+import { h } from "../lib/dom.ts";
 import { icon } from "./parts.ts";
-import { SECTION_IDS } from "./ids.ts";
-
-/** Stacked blur layers: each one blurs more and is masked to a lower band, so the blur ramps up toward the bottom. */
-function progressiveBlur(): HTMLElement {
-  return h(
-    "div",
-    { class: "hero__blur", "aria-hidden": "true" },
-    ...[1, 2, 3, 4, 5].map((n) => h("span", { style: `--n: ${n}` })),
-  );
-}
-
-// The "EA" monogram from the brand toolkit poster: the circle and the Space Grotesk letter outlines, copied as
-// paths in the poster's own coordinates, so the mark needs no font file.
-const MONOGRAM_VIEWBOX = "358.5 390 90 90";
-const MONOGRAM_E =
-  "M 2.605 0 L 2.605 -26.25 L 19.305 -26.25 L 19.305 -22.156 L 7.109 -22.156 L 7.109 -15.27 L 18.254 -15.27 L 18.254 -11.18 L 7.109 -11.18 L 7.109 -4.094 L 19.516 -4.094 L 19.516 0 Z";
-const MONOGRAM_A =
-  "M 0.742 0 L 7.938 -26.25 L 15.801 -26.25 L 22.996 0 L 18.348 0 L 16.777 -5.984 L 6.957 -5.984 L 5.387 0 Z M 8.035 -10.141 L 15.703 -10.141 L 12.188 -23.434 L 11.551 -23.434 Z";
-
-function monogram(name: string): SVGElement {
-  return svg(
-    "svg",
-    { class: "hero__monogram", viewBox: MONOGRAM_VIEWBOX, role: "img", "aria-label": name },
-    svg("circle", { class: "hero__monogram-disc", cx: "403.5", cy: "435", r: "45" }),
-    svg("path", {
-      class: "hero__monogram-mark",
-      d: MONOGRAM_E,
-      transform: "translate(381.375 447.75)",
-    }),
-    svg("path", {
-      class: "hero__monogram-mark",
-      d: MONOGRAM_A,
-      transform: "translate(401.485 447.75)",
-    }),
-  );
-}
-
-/** Time and location chip: the live clock (`[data-clock]`, run by initClock) beside the city. */
-function placeChip(profile: Profile): HTMLElement {
-  return h(
-    "p",
-    { class: "hero__chip" },
-    h("span", { class: "nowrap" }, profile.location),
-    h("span", { class: "hero__chip-dot", "aria-hidden": "true" }),
-    h("time", { class: "hero__time", "data-clock": "" }),
-  );
-}
 
 // Preview image for each preset, captured from the scene itself (public/scene/previews/).
 const PREVIEWS: Readonly<Record<string, string>> = {
@@ -169,29 +122,17 @@ function explorer(ui: UiCopy): HTMLElement[] {
 }
 
 /**
- * Hero card: the `[data-scene]` host fills the card. The monogram sits top left, the time and location chip top
- * right, the maximize button bottom right, and a progressive blur band at the bottom holds the name, role, and bio.
- * Expanded, the card fills most of the viewport, the text hides toward the bottom left, and the preview panel shows.
- * Ensures: <section id="intro"> with one `[data-scene]` element; the explorer (maximize button, panel, and the pause
- * `button[data-scene-toggle]`) sits inside that element; the text sits in normal flow, so it reads when the scene is static.
+ * Scene card, the whole page: the `[data-scene]` host fills the card, the maximize button sits bottom right, and the
+ * preview panel shows while the card is expanded (it then fills most of the viewport). A visually hidden heading
+ * names the page. The ambient glow (mountAmbient) is added to this section by the composition root.
+ * Ensures: <section class="hero"> with one `h1`, one `[data-scene]` element; the explorer (maximize button, panel,
+ * and the pause `button[data-scene-toggle]`) sits inside that element.
  */
-export function renderHero(profile: Profile, ui: UiCopy): HTMLElement {
+export function renderHero(ui: UiCopy): HTMLElement {
   return h(
     "section",
-    { class: "hero", id: SECTION_IDS.intro, "aria-labelledby": "intro-name" },
-    h(
-      "div",
-      { class: "hero__card", "data-scene": "", "data-enter": "" },
-      h("div", { class: "hero__top" }, monogram(profile.name), placeChip(profile)),
-      progressiveBlur(),
-      h(
-        "div",
-        { class: "hero__text" },
-        h("h1", { class: "hero__name", id: "intro-name", "data-enter": "" }, profile.name),
-        h("p", { class: "hero__role", "data-enter": "" }, profile.role),
-        h("p", { class: "hero__bio", "data-enter": "" }, profile.intro),
-      ),
-      ...explorer(ui),
-    ),
+    { class: "hero", "aria-labelledby": "scene-heading" },
+    h("h1", { class: "visually-hidden", id: "scene-heading" }, ui.heading),
+    h("div", { class: "hero__card", "data-scene": "", "data-enter": "" }, ...explorer(ui)),
   );
 }
